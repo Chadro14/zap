@@ -6,6 +6,7 @@
   "engines": { "node": ">=22.19.0" },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "standalone": "node scripts/standalone.mjs",
     "dev": "wrangler dev --local",
     "test": "node --test tests.mjs test/*.test.mjs",
     "verify": "node scripts/verify.mjs",

@@ -10,6 +10,8 @@ Avec Node 22.19 ou ultérieur, lancer `npm ci` puis `npm run dev` pour tester l�
 
 Pour une première publication, vérifier le compte Cloudflare cible et la disponibilité du nom, puis exécuter `npm run deploy` avec Wrangler authentifié. La compilation prépare uniquement les quatre fichiers publics et les en-têtes. Vérifier ensuite `/api/health`, `/api/stats`, `/api/catalogue` et `/api/titres/ada/parties/1` sur l’adresse publiée.
 
+Pour un déploiement manuel sans autoriser l’accès à GitHub, lancer `npm run standalone` puis copier tout le fichier généré `cloudflare/worker.js` dans l’éditeur du Worker Cloudflare. Il intègre les ressources de l’interface et fonctionne sans liaison ASSETS. Répéter cette étape après chaque modification si ce mode est utilisé. Le déploiement Wrangler reste possible sous le même nom.
+
 - `GET /api/catalogue` accepte les filtres `q`, `format`, `source` et `audio=fr`. Le dernier filtre sélectionne les titres pour lesquels un extrait français a été relevé pour chaque partie.
 - `GET /api/titres/{id}` renvoie une fiche. Ajouter `/parties/{numero}` à partir de 1 pour vérifier les lecteurs de cette partie. Le serveur consulte uniquement les API JSON des sources du catalogue, sans suivre les redirections.
 - YouTube utilise oEmbed par défaut. Le secret facultatif `YOUTUBE_API_KEY`, à définir dans Cloudflare uniquement, active le contrôle des restrictions déclarées pour le pays CD via YouTube Data API. Les autres contrôles utilisent PeerTube et Wikimedia Commons. Le statut `metadata` indique qu’une fiche compatible a été obtenue. Il ne garantit ni la lecture depuis la RDC ni les droits de diffusion.

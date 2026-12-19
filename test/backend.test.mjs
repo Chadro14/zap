@@ -131,3 +131,20 @@ test('Les 43 fiches restent consultables sans appel externe au chargement',async
   }
   assert.equal(calls,0)
 })
+
+test('L’édition autonome sert uniquement Zap et les API attendues',async()=>{
+  const {readFile} = await import('node:fs/promises')
+  const {default:worker} = await import('../cloudflare/worker.js')
+  const call=async path=>worker.fetch(new Request(origin+path),{})
+  for(const file of ['index.html','style.css','zap.js']){
+    const response=await call(file==='index.html'?'/':'/'+file)
+    assert.equal(response.status,200)
+    assert.equal(await response.text(),await readFile(new URL('../'+file,import.meta.url),'utf8'))
+  }
+  assert.equal((await call('/catalogue.js')).status,200)
+  assert.equal((await call('/worker/index.mjs')).status,404)
+  assert.equal((await call('/film.mp4')).status,404)
+  assert.deepEqual((await (await call('/api/catalogue')).json()).items,works)
+  assert.equal((await call('/api/stats')).status,200)
+  assert.equal((await call('/api/stream')).status,404)
+})
