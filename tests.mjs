@@ -4,7 +4,7 @@ import {readFileSync,readdirSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 
 const read=name=>readFileSync(new URL(name,import.meta.url),'utf8')
-const works=runInNewContext(read('catalogue.js')+'\ntitres')
+const works=runInNewContext(read('catalogue.js')+'\nglobalThis.zapCatalogue')
 const find=id=>works.find(t=>t.id===id)
 const sources=works.flatMap(t=>t.parts.flatMap(p=>p.sources))
 const french=w=>w.parts.every(p=>p.sources.some(s=>Number.isInteger(s.audioAt)))

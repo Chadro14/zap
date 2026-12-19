@@ -1,4 +1,7 @@
 'use strict'
+let titres=[]
+let online=false
+let activeRequest
 const $=id=>document.getElementById(id)
 const labels={home:'Accueil',films:'Films',series:'Séries',anime:'Animés',saved:'Ma liste',search:'Recherche'}
 const providers={youtube:'YouTube',peertube:'PeerTube',wikimedia:'Wikimedia'}
@@ -121,6 +124,8 @@ function card(w){
   return b
 }
 function shelf(title,list){
+  list=list.filter(Boolean)
+  if(!list.length)return
   const section=node('section','','shelf'),top=node('div','','caption')
   const row=node('div','','cards scroll'),controls=node('div','','controls')
   function move(dir){
@@ -199,13 +204,57 @@ function modal(title){
   $('modal').showModal();$('modal').scrollTop=0
   return $('content')
 }
+const labelsCheck={
+  metadata:'Fiche disponible',
+  unknown:'Vérification indisponible · lecteur de secours',
+  unavailable:'Indisponible chez le fournisseur',
+  excluded:'Diffusion exclue en RDC',
+  review:'Vidéo modifiée · vérification nécessaire'
+}
+const allowed=source=>!['unavailable','excluded','review'].includes(source.check?.status)
+function stopRequest(){
+  activeRequest?.abort()
+  activeRequest=null
+}
 function detail(w){
   const content=modal(w.title)
   const line=node('div','','topline'),choices=node('div','','actions'),box=node('div')
   line.append(node('span',w.note),bookmark(w));content.append(line)
   let part=w.parts[0]
+  async function selectPart(index){
+    stopRequest()
+    part=w.parts[index]
+    choices.replaceChildren()
+    box.replaceChildren(node('p','Vérification du lecteur…'))
+    if(online){
+      const ctrl=new AbortController()
+      activeRequest=ctrl
+      try {
+        const response=await fetch('/api/titres/'+encodeURIComponent(w.id)+'/parties/'+(index+1),{
+          signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(8500)])
+        })
+        if(response.status===404){
+          if(!ctrl.signal.aborted)box.replaceChildren(node('p','Cette partie a été retirée du catalogue.'))
+          return
+        }
+        if(!response.ok)throw Error('API indisponible')
+        const fresh=await response.json()
+        if(ctrl.signal.aborted)return
+        if(fresh.id!==w.id||fresh.number!==index+1||!fresh.sources?.length)throw Error('Fiche incorrecte')
+        // Les URL de lecture doivent rester celles de la fiche chargée.
+        part={...part,sources:part.sources.map(source=>{
+          const state=fresh.sources.find(v=>v.url===source.url&&v.player===source.player)?.check
+          return {...source,check:state||{status:'review'}}
+        })}
+      }catch{
+        if(ctrl.signal.aborted)return
+        part={...part,sources:part.sources.map(s=>({...s,check:{status:'unknown'}}))}
+      }
+    }
+    choose(part.sources.find(s=>s.check?.status==='metadata')||part.sources.find(allowed)||part.sources[0])
+  }
   if(w.parts.length>1)content.append(select('Programme',w.parts.map((p,i)=>[String(i),p.name]),'0',value=>{
-    part=w.parts[Number(value)];choose(part.sources[0])
+    selectPart(Number(value))
   }))
   content.append(choices,box)
   function choose(s){
@@ -214,6 +263,12 @@ function detail(w){
       choices.append(button(providers[x.provider]+(w.id==='bouh'?' '+(i+1):''),()=>choose(x),x===s?'cta':'secondary'))
     }
     const stage=node('div','','stage'),actions=node('div','','actions'),result=node('p')
+    const status=s.check?.status || 'unknown'
+    const note=labelsCheck[status]||labelsCheck.unknown
+    if(!allowed(s)){
+      box.replaceChildren(node('p',note),link('Fiche du fournisseur',s.url))
+      return
+    }
     const media=node(s.provider==='wikimedia'?'video':'iframe')
     media.title=w.title+' · '+part.name
     if(s.provider==='wikimedia'){media.controls=true;media.playsInline=true;media.preload='metadata'}
@@ -243,15 +298,16 @@ function detail(w){
       update();draw()
       if(!ok)result.textContent+=' · Sauvegarde temporaire'
     }
-    box.replaceChildren(stage,node('small',providers[s.provider]+' · '+time(s.seconds)+' · '+info),credits,links,node('h3','Essai en RDC'),result,actions)
+    box.replaceChildren(stage,node('small',note+' · '+providers[s.provider]+' · '+time(s.seconds)+' · '+info),credits,links,node('h3','Essai en RDC'),result,actions)
     update()
   }
-  choose(part.sources[0])
+  selectPart(0)
 }
 function about(){
   const content=modal('Essais en RDC')
   const tested=titres.filter(certain).length
   const notes=[
+    ['Catalogue',online?'Le catalogue provient de l’API Zap. Une fiche disponible ne garantit ni la lecture ni la langue.':'Version locale. Les lecteurs externes nécessitent Internet.'],
     ['Sur cet appareil',tested+' programme(s) avec image et voix françaises signalées pour chaque partie. Pour une série, vérifie chaque épisode.'],
     ['Langue et territoire','Français entendu indique un court passage écouté. Certains films sont multilingues. Les lecteurs restent à contrôler depuis la RDC.'],
     ['Qui diffuse les vidéos ?','Les vidéos sont lues par les hébergeurs. Les images et lecteurs externes peuvent transmettre des informations techniques à ces services. Les favoris et essais restent dans le navigateur.'],
@@ -271,10 +327,45 @@ function about(){
 $('brand').onclick=()=>go('home')
 $('region').onclick=$('about').onclick=about
 $('close').onclick=()=>$('modal').close()
-$('modal').onclose=()=>$('content').replaceChildren()
+$('modal').onclose=()=>{stopRequest();$('content').replaceChildren()}
 $('query').oninput=draw
 $('query').onkeydown=e=>{if(e.key==='Escape')go('home')}
 $('clear').onclick=()=>go('home')
 $('searchButton').onclick=()=>go('search')
 document.querySelectorAll('nav button').forEach(n=>n.onclick=()=>go(n.dataset.page))
-draw()
+function loadLocal(){
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src='catalogue.js'
+    script.onload=()=>resolve(globalThis.zapCatalogue)
+    script.onerror=()=>reject(Error('Catalogue absent'))
+    document.head.append(script)
+  })
+}
+async function init(){
+  const buttons=[...document.querySelectorAll('header button,footer button')]
+  buttons.forEach(b=>b.disabled=true)
+  $('feature').hidden=true
+  $('catalog').replaceChildren(node('p','Chargement du catalogue…'))
+  try {
+    if(location.protocol==='file:')throw Error('Fichier local')
+    const response=await fetch('/api/catalogue',{signal:AbortSignal.timeout(3500)})
+    if(!response.ok)throw Error('API indisponible')
+    const payload=await response.json()
+    if(!Array.isArray(payload.items)||!payload.items.length||
+        !featured.every(([id])=>payload.items.some(w=>id===w.id)))throw Error('Catalogue incomplet')
+    titres=payload.items
+    online=true
+  }catch{
+    try{titres=await loadLocal()}catch{
+      $('connection').textContent='Hors connexion'
+      $('catalog').replaceChildren(node('p','Impossible de charger le catalogue.'),
+        button('Réessayer',()=>location.reload(),'secondary'))
+      return
+    }
+  }
+  $('connection').textContent=online?'API connectée':'Catalogue local'
+  buttons.forEach(b=>b.disabled=false)
+  draw()
+}
+init()

@@ -1,5 +1,5 @@
 // Sélection éditoriale du 19 décembre 2026. Les lecteurs sont chargés à la demande.
-const titres = [
+const zapSeed = [
   {
     "id": "cites-or",
     "title": "Les Mystérieuses Cités d’or",
@@ -1572,3 +1572,6 @@ const titres = [
     ]
   }
 ];
+
+// Même jeu de données pour le Worker et le mode hors connexion.
+globalThis.zapCatalogue = zapSeed

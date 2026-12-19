@@ -4,7 +4,16 @@
 
 ## Essayer Zap
 
-La page est statique. Ouvrir `index.html` après avoir extrait le dépôt. Utiliser un hébergement statique HTTP ou HTTPS pour les lecteurs YouTube qui ont besoin d’une origine web. Aucun paquet, compte, backend ni clé API ne sont requis pour cette démonstration. Les tests du catalogue se lancent avec `node --test tests.mjs` sous Node 22 ou plus récent.
+Le Worker Cloudflare `zap-rdc` sert l’interface et l’API sur le même domaine. Le catalogue est une sélection de 43 titres et 78 liens. Pour le mettre à jour, modifier `catalogue.js`, lancer les tests puis redéployer. Le mode local de secours utilise cette même sélection si l’API ne répond pas.
+
+Avec Node 22.19 ou ultérieur, lancer `npm ci` puis `npm run dev` pour tester l’interface sur HTTP. La commande `npm run check` exécute les tests hors ligne et simule le déploiement. La commande facultative `npm run verify` interroge les services de métadonnées en ligne. Son code de sortie est 2 si une source reste à vérifier.
+
+Pour une première publication, vérifier le compte Cloudflare cible et la disponibilité du nom, puis exécuter `npm run deploy` avec Wrangler authentifié. La compilation prépare uniquement les quatre fichiers publics et les en-têtes. Vérifier ensuite `/api/health`, `/api/stats`, `/api/catalogue` et `/api/titres/ada/parties/1` sur l’adresse publiée.
+
+- `GET /api/catalogue` accepte les filtres `q`, `format`, `source` et `audio=fr`. Le dernier filtre sélectionne les titres pour lesquels un extrait français a été relevé pour chaque partie.
+- `GET /api/titres/{id}` renvoie une fiche. Ajouter `/parties/{numero}` à partir de 1 pour vérifier les lecteurs de cette partie. Le serveur consulte uniquement les API JSON des sources du catalogue, sans suivre les redirections.
+- YouTube utilise oEmbed par défaut. Le secret facultatif `YOUTUBE_API_KEY`, à définir dans Cloudflare uniquement, active le contrôle des restrictions déclarées pour le pays CD via YouTube Data API. Les autres contrôles utilisent PeerTube et Wikimedia Commons. Le statut `metadata` indique qu’une fiche compatible a été obtenue. Il ne garantit ni la lecture depuis la RDC ni les droits de diffusion.
+- Seuls les résultats de contrôle et leur date sont mis en cache par le Worker, pendant six heures en cas de succès, quinze minutes si une vérification est nécessaire et une minute en cas d’incertitude technique. Les vidéos sont lues directement chez les fournisseurs. Zap ne télécharge, ne relaie et ne conserve aucune vidéo sur le serveur.
 
 Ouvrir la loupe pour consulter les 43 fiches. Sélectionner le filtre **4 nouveautés** ou **Français entendu**. Le bouton **RDC** affiche les résultats déclarés et permet de les exporter. Les essais sont enregistrés dans le navigateur par adresse de lecteur. Il faut essayer chaque partie d’un programme avant qu’il soit marqué comme testé. Les essais ne vérifient pas automatiquement le pays de la connexion.
 

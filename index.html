@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://i.ytimg.com https://media.fsfe.org https://horscine.org https://sharealike.dailleurs.net https://indymotion.fr https://videos.cemea.org data:; frame-src https://www.youtube.com https://media.fsfe.org https://videos.domainepublic.net https://videos.cemea.org https://indymotion.fr https://tube.aquilenet.fr; media-src https://upload.wikimedia.org; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Zap · Cinéma et séries en français</title>
 <link href="style.css" rel="stylesheet">
-<script defer src="catalogue.js"></script>
+
 <script defer src="zap.js"></script>
 </head>
 <body>
@@ -41,7 +41,7 @@
 <section id="feature" aria-label="À la une"></section>
 <div id="catalog"></div>
 </main>
-<footer><span>Zap &nbsp;·&nbsp; Sélection d’essai &nbsp;·&nbsp; RDC</span><button id="about">Sources et essais de lecture</button></footer>
+<footer><span>Zap &nbsp;·&nbsp; <span id="connection" role="status">Connexion…</span> &nbsp;·&nbsp; RDC</span><button id="about">Sources et essais de lecture</button></footer>
 <dialog id="modal" aria-labelledby="title"><div class="heading"><h2 id="title"></h2><button id="close" class="round" aria-label="Fermer"><svg class="icon"><use href="#i-x"/></svg></button></div><div id="content"></div></dialog>
 <div id="message" role="status"></div>
 </body></html>
