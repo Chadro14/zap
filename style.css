@@ -113,3 +113,12 @@ h1{margin:9px 0 12px;font-size:clamp(34px,8vw,48px)}
 .tools{max-width:100%;display:flex}.tools select{flex:1;font-size:13px;padding:9px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+#content .playState{font-size:14px;color:var(--lime);margin:8px 0}
+#content .playState.warn{color:#ffce99}
+#content .playState .secondary{margin:10px 12px 4px 0}
+#content .recovery:not(:empty){padding:8px 12px;border-left:3px solid var(--lime);background:#c3f4510d;font-size:14px}
+#content .actions button:disabled{opacity:.55;cursor:not-allowed}
+#content .actions button{overflow-wrap:anywhere}
+#content .stage{overflow:visible;border-radius:0}
+#content .stage iframe{border:0}
+#content .stage video{background:#000}

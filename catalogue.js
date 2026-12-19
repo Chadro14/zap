@@ -1099,7 +1099,7 @@ const zapSeed = [
     "id": "pepper",
     "title": "Pepper & Carrot",
     "format": "animation",
-    "note": "Épisode 3 · L’ingrédient secret",
+    "note": "Épisodes 3, 4 et 6 · sélection en français",
     "pic": "https://horscine.org/wp-content/uploads/2022/12/pepper-carrot-episode-3-lingredient-secret.jpg",
     "parts": [
       {
@@ -1115,6 +1115,46 @@ const zapSeed = [
             "language": "Français déclaré",
             "credits": "https://horscine.org/film/pepper-carrot-episode-3-lingredient-secret/",
             "audioAt": 123
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=l28j_U269iQ",
+            "player": "https://www.youtube.com/embed/l28j_U269iQ",
+            "provider": "youtube",
+            "author": "Touhoppai",
+            "license": "CC BY-SA 4.0 · Morevna Project, VF Touhoppai",
+            "seconds": 205,
+            "language": "VF annoncée par la chaîne",
+            "audioAt": null
+          }
+        ]
+      },
+      {
+        "name": "Épisode 4 · Éclair de génie",
+        "sources": [
+          {
+            "url": "https://www.youtube.com/watch?v=lfx0aWoRx1I",
+            "player": "https://www.youtube.com/embed/lfx0aWoRx1I",
+            "provider": "youtube",
+            "author": "Touhoppai",
+            "license": "CC BY-SA 4.0 · Morevna Project, VF Touhoppai",
+            "seconds": 215,
+            "language": "VF annoncée par la chaîne",
+            "audioAt": null
+          }
+        ]
+      },
+      {
+        "name": "Épisode 6 · Le concours de potion",
+        "sources": [
+          {
+            "url": "https://www.youtube.com/watch?v=WZdkLJLD2xI",
+            "player": "https://www.youtube.com/embed/WZdkLJLD2xI",
+            "provider": "youtube",
+            "author": "Touhoppai",
+            "license": "CC BY-SA 4.0 · Morevna Project, VF Touhoppai",
+            "seconds": 431,
+            "language": "VF annoncée par la chaîne",
+            "audioAt": null
           }
         ]
       }
@@ -1177,6 +1217,17 @@ const zapSeed = [
             "language": "Série francophone",
             "credits": "https://sharealike.dailleurs.net/les-episodes/",
             "audioAt": 123
+          },
+          {
+            "url": "https://aperi.tube/videos/watch/27b312ad-a133-44b7-88a5-3ba8aa122e55",
+            "player": "https://aperi.tube/videos/embed/5UkdwCyzm4dhktPT8qgBip?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Lent ciné",
+            "license": "CC BY-SA",
+            "seconds": 1012,
+            "language": "Français annoncé",
+            "credits": "https://sharealike.dailleurs.net/les-episodes/",
+            "audioAt": null
           }
         ]
       },
@@ -1193,6 +1244,17 @@ const zapSeed = [
             "language": "Français déclaré",
             "credits": "https://sharealike.dailleurs.net/les-episodes/",
             "audioAt": 123
+          },
+          {
+            "url": "https://aperi.tube/videos/watch/2b1ba743-8a57-4f33-aa61-38869bd94844",
+            "player": "https://aperi.tube/videos/embed/6jK7PSLzBAXaQArwtyVJVS?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Lent ciné",
+            "license": "CC BY-SA",
+            "seconds": 1034,
+            "language": "Français annoncé",
+            "credits": "https://sharealike.dailleurs.net/les-episodes/",
+            "audioAt": null
           }
         ]
       },
@@ -1209,6 +1271,17 @@ const zapSeed = [
             "language": "Français déclaré",
             "credits": "https://sharealike.dailleurs.net/les-episodes/",
             "audioAt": 273
+          },
+          {
+            "url": "https://aperi.tube/videos/watch/acfade29-33cd-4ba3-993b-61b1be45e79a",
+            "player": "https://aperi.tube/videos/embed/nmU4eSGm77VPpBjidAgfg5?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Lent ciné",
+            "license": "CC BY-SA",
+            "seconds": 985,
+            "language": "Français annoncé",
+            "credits": "https://sharealike.dailleurs.net/les-episodes/",
+            "audioAt": null
           }
         ]
       },
@@ -1225,6 +1298,17 @@ const zapSeed = [
             "language": "Français déclaré",
             "credits": "https://sharealike.dailleurs.net/les-episodes/",
             "audioAt": 123
+          },
+          {
+            "url": "https://aperi.tube/videos/watch/a686f0af-e22e-402a-bfdb-c27e0979f1fc",
+            "player": "https://aperi.tube/videos/embed/myFxdR4EdDjvGBr4Y2pyT7?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Lent ciné",
+            "license": "CC BY-SA",
+            "seconds": 1071,
+            "language": "Français annoncé",
+            "credits": "https://sharealike.dailleurs.net/les-episodes/",
+            "audioAt": null
           }
         ]
       },
@@ -1241,6 +1325,18 @@ const zapSeed = [
             "language": "Français déclaré",
             "credits": "https://sharealike.dailleurs.net/les-episodes/",
             "audioAt": 123
+          },
+          {
+            "url": "https://aperi.tube/videos/watch/bd398aff-68db-4022-83ee-ebe0be88f996",
+            "player": "https://aperi.tube/videos/embed/pnfb412qF9257mXThqy7L7?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Lent ciné",
+            "license": "CC BY-SA",
+            "seconds": 925,
+            "language": "Français entendu sur extrait",
+            "credits": "https://sharealike.dailleurs.net/les-episodes/",
+            "audioAt": 411,
+            "edition": "Version VSM"
           }
         ]
       },
@@ -1257,6 +1353,17 @@ const zapSeed = [
             "language": "Français déclaré",
             "credits": "https://sharealike.dailleurs.net/les-episodes/",
             "audioAt": 123
+          },
+          {
+            "url": "https://aperi.tube/videos/watch/5a634142-250b-483a-915b-6a28ab01226b",
+            "player": "https://aperi.tube/videos/embed/can9RcsH6mnHcLwryQ56hX?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Lent ciné",
+            "license": "CC BY-SA",
+            "seconds": 947,
+            "language": "Français annoncé",
+            "credits": "https://sharealike.dailleurs.net/les-episodes/",
+            "audioAt": null
           }
         ]
       },
@@ -1273,6 +1380,17 @@ const zapSeed = [
             "language": "Français déclaré",
             "credits": "https://sharealike.dailleurs.net/les-episodes/",
             "audioAt": 123
+          },
+          {
+            "url": "https://aperi.tube/videos/watch/b562bf6e-985e-4a5b-9c93-3da5ffc345d2",
+            "player": "https://aperi.tube/videos/embed/op6PVut8x54HhKZMdBWN7w?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Lent ciné",
+            "license": "CC BY-SA",
+            "seconds": 1089,
+            "language": "Français annoncé",
+            "credits": "https://sharealike.dailleurs.net/les-episodes/",
+            "audioAt": null
           }
         ]
       },
@@ -1287,6 +1405,17 @@ const zapSeed = [
             "license": "CC BY-SA",
             "seconds": 1078,
             "language": "Français déclaré",
+            "credits": "https://sharealike.dailleurs.net/les-episodes/",
+            "audioAt": 123
+          },
+          {
+            "url": "https://aperi.tube/videos/watch/024fb3df-4ad4-4ac2-9c72-fde8d3d97a27",
+            "player": "https://aperi.tube/videos/embed/1hy8Fsg2fDG9CgDmRtJvra?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Lent ciné",
+            "license": "CC BY-SA",
+            "seconds": 1078,
+            "language": "Français entendu sur extrait",
             "credits": "https://sharealike.dailleurs.net/les-episodes/",
             "audioAt": 123
           }
@@ -1305,6 +1434,17 @@ const zapSeed = [
             "language": "Français déclaré",
             "credits": "https://sharealike.dailleurs.net/les-episodes/",
             "audioAt": 123
+          },
+          {
+            "url": "https://aperi.tube/videos/watch/66d6f6e1-82f6-4964-ba41-c6ed5a44283c",
+            "player": "https://aperi.tube/videos/embed/dGxHUm1uRzpC7Hs6iu5eLQ?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Lent ciné",
+            "license": "CC BY-SA",
+            "seconds": 1030,
+            "language": "Français annoncé",
+            "credits": "https://sharealike.dailleurs.net/les-episodes/",
+            "audioAt": null
           }
         ]
       }
@@ -1570,6 +1710,686 @@ const zapSeed = [
         ]
       }
     ]
+  },
+  {
+    "id": "sprite-fright",
+    "title": "Sprite Fright",
+    "format": "court",
+    "note": "Animation · dès 11 ans · 2021",
+    "pic": "https://horscine.org/wp-content/uploads/2023/01/sprite-fright.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://www.youtube.com/watch?v=wytt9Pl11HM",
+            "player": "https://www.youtube.com/embed/wytt9Pl11HM",
+            "provider": "youtube",
+            "author": "Touhoppai",
+            "license": "YouTube · droits à vérifier",
+            "seconds": 630,
+            "language": "VF annoncée par la chaîne",
+            "audioAt": null,
+            "credits": "https://horscine.org/film/sprite-fright/"
+          },
+          {
+            "url": "https://videos.domainepublic.net/videos/watch/3321ad7f-5254-41f3-82cd-d2c59bd0a124",
+            "player": "https://videos.domainepublic.net/videos/embed/7jd6TWh961jnm49WEfgMCQ?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Matthew Luhn et Hjalti Hjálmarsson · Blender Studio, VF Touhoppai",
+            "license": "CC BY",
+            "seconds": 630,
+            "language": "Français entendu sur extrait",
+            "credits": "https://horscine.org/film/sprite-fright/",
+            "audioAt": 247
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "elephants-dream",
+    "title": "Elephants Dream",
+    "format": "court",
+    "note": "Animation · 2006",
+    "pic": "https://horscine.org/wp-content/uploads/2022/04/elephants-dream.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://videos.domainepublic.net/videos/watch/27f463b7-1112-4395-bd03-f7b48bd0c979",
+            "player": "https://videos.domainepublic.net/videos/embed/5WacKu2waF8Ny7BHkSydFT?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Bassam Kurdali · Blender Foundation",
+            "license": "CC BY",
+            "seconds": 654,
+            "language": "Français entendu sur extrait",
+            "credits": "https://horscine.org/film/elephants-dream/",
+            "audioAt": 411
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "zero-de-conduite",
+    "title": "Zéro de conduite",
+    "format": "film",
+    "note": "Classique · 1933",
+    "pic": "https://horscine.org/wp-content/uploads/2021/04/zero-de-conduite.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://videos.domainepublic.net/videos/watch/60e65759-0960-449e-8424-3cad103a3c6d",
+            "player": "https://videos.domainepublic.net/videos/embed/cY1gvGSYR258yD8FMnHVrX?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Jean Vigo",
+            "license": "Domaine public déclaré · à vérifier",
+            "seconds": 2669,
+            "language": "Français entendu sur extrait",
+            "credits": "https://horscine.org/film/zero-de-conduite/",
+            "audioAt": 411
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "de-rien",
+    "title": "De rien",
+    "format": "court_fr",
+    "note": "Fiction · 2019",
+    "pic": "https://horscine.org/wp-content/uploads/2021/06/de-rien.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://videos.domainepublic.net/videos/watch/04003416-6074-4889-812c-30418e71609a",
+            "player": "https://videos.domainepublic.net/videos/embed/1uDWckecm5tJPzK4M5KhQA?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Nicolas Mourgère",
+            "license": "CC BY-ND",
+            "seconds": 798,
+            "language": "Français entendu sur extrait",
+            "credits": "https://horscine.org/film/de-rien/",
+            "audioAt": 192
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "meteores",
+    "title": "Météores",
+    "format": "court_fr",
+    "note": "Fiction documentaire · 2019",
+    "pic": "https://horscine.org/wp-content/uploads/2021/05/meteores.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://videos.domainepublic.net/videos/watch/ae2ed47d-abf5-4ed5-b4ab-73ee894198d9",
+            "player": "https://videos.domainepublic.net/videos/embed/nvvLTAg8fiYtiAr8GwUBJH?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Pablo Albandea",
+            "license": "CC BY-SA",
+            "seconds": 1127,
+            "language": "Français entendu sur extrait",
+            "credits": "https://horscine.org/film/meteores/",
+            "audioAt": 192
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "scene-de-menage-chez-les-gauchistes",
+    "title": "Scène de ménage chez les gauchistes",
+    "format": "court_fr",
+    "note": "Fiction · 1979",
+    "pic": "https://horscine.org/wp-content/uploads/2024/05/scene-de-menage-chez-les-gauchistes.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://videos.domainepublic.net/videos/watch/7c70282e-d1b7-411f-8e20-0502402787cd",
+            "player": "https://videos.domainepublic.net/videos/embed/gneJ1vMbH1YU1WoXAMGsVk?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Laure Trouchet et Pierre Merejkowsky",
+            "license": "Art libre selon HorsCiné",
+            "seconds": 659,
+            "language": "Français entendu sur extrait",
+            "credits": "https://horscine.org/film/scene-de-menage-chez-les-gauchistes/",
+            "audioAt": 123
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "nous-voulons-du-chomage",
+    "title": "Nous voulons du chômage",
+    "format": "court_fr",
+    "note": "Fiction · 1995",
+    "pic": "https://horscine.org/wp-content/uploads/2020/11/nous-voulons-du-chomage.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://videos.domainepublic.net/videos/watch/9737a63c-7ee7-421d-b135-29e0d0003d47",
+            "player": "https://videos.domainepublic.net/videos/embed/jF2RU3UT2y6ChTGQkW748n?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Pierre Merejkowsky",
+            "license": "CC BY",
+            "seconds": 348,
+            "language": "Français entendu sur extrait",
+            "credits": "https://horscine.org/film/nous-voulons-du-chomage/",
+            "audioAt": 192
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "un-soir",
+    "title": "Un Soir",
+    "format": "court_fr",
+    "note": "Film expérimental · 2020",
+    "pic": "https://horscine.org/wp-content/uploads/2021/08/un-soir.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://videos.domainepublic.net/videos/watch/4c86ad8f-f6e1-4ce2-8ae6-cebf2cbb0d41",
+            "player": "https://videos.domainepublic.net/videos/embed/as621bvU1duMLT8DPFuWrg?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Guillaume Chevalier",
+            "license": "CC BY-SA",
+            "seconds": 572,
+            "language": "Français entendu sur extrait",
+            "credits": "https://horscine.org/film/un-soir/",
+            "audioAt": 192
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "la-vie-de-bergere",
+    "title": "La vie de bergère",
+    "format": "court_fr",
+    "note": "Documentaire · 2018",
+    "pic": "https://horscine.org/wp-content/uploads/2020/12/la-vie-de-bergere.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://videos.domainepublic.net/videos/watch/fb41edaa-c501-42fe-a1fc-9593713240ad",
+            "player": "https://videos.domainepublic.net/videos/embed/x2wDsx96gWCjVSmQc1xLTX?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Stéphane Drouot",
+            "license": "CC BY",
+            "seconds": 1570,
+            "language": "Français entendu sur extrait",
+            "credits": "https://horscine.org/film/la-vie-de-bergere/",
+            "audioAt": 192
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "le-nuage-etait-sous-nos-pieds",
+    "title": "Le nuage était sous nos pieds",
+    "format": "court_fr",
+    "note": "Documentaire · 2025",
+    "pic": "https://horscine.org/wp-content/uploads/2026/05/Le-nuage-etait-sous-nos-pieds.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://videos.domainepublic.net/videos/watch/de65ca2c-8806-4944-a2aa-19acffb350f7",
+            "player": "https://videos.domainepublic.net/videos/embed/tsQcWrb36oTQ4VeC5Q9z1k?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Primitivi",
+            "license": "CC BY-ND",
+            "seconds": 531,
+            "language": "Français entendu sur extrait",
+            "credits": "https://horscine.org/film/le-nuage-etait-sous-nos-pieds/",
+            "audioAt": 123
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "noailles-le-nid-dabeilles",
+    "title": "Noailles, le nid d’abeilles",
+    "format": "court_fr",
+    "note": "Documentaire · 2018",
+    "pic": "https://horscine.org/wp-content/uploads/2024/02/noailles-le-nid-dabeilles.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://videos.domainepublic.net/videos/watch/7908cba3-ac3d-426a-844d-cff37f990055",
+            "player": "https://videos.domainepublic.net/videos/embed/fWRNqSscWioSXNAZyf6SWH?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Primitivi",
+            "license": "CC BY-SA",
+            "seconds": 1048,
+            "language": "Français entendu sur extrait",
+            "credits": "https://horscine.org/film/noailles-le-nid-dabeilles/",
+            "audioAt": 247
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "jamais-sans-toi-mon-toit",
+    "title": "Jamais sans toi mon toit",
+    "format": "moyen",
+    "note": "Documentaire · 1998",
+    "pic": "https://horscine.org/wp-content/uploads/2023/11/jamais-sans-toi-mon-toit.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://videos.domainepublic.net/videos/watch/bd39b2c3-7b9b-4450-a560-8bad4f2b50ac",
+            "player": "https://videos.domainepublic.net/videos/embed/pnfqEVmrM23wk41zySm9iS?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Nicolas Burlaud, Karel Pairemaure et Iann Le Corre",
+            "license": "CC BY-SA",
+            "seconds": 1820,
+            "language": "Français entendu sur extrait",
+            "credits": "https://horscine.org/film/jamais-sans-toi-mon-toit/",
+            "audioAt": 247
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "sous-les-paillettes-la-marge",
+    "title": "Sous les paillettes la marge",
+    "format": "court_fr",
+    "note": "Documentaire · 2021",
+    "pic": "https://horscine.org/wp-content/uploads/2023/12/miniature9.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://videos.domainepublic.net/videos/watch/b50676a4-5bf4-4dcb-b2ee-725350671f48",
+            "player": "https://videos.domainepublic.net/videos/embed/omw5DubgsNCVjXShXH4Trb?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Yuffy Tipoui",
+            "license": "CC BY-SA",
+            "seconds": 1137,
+            "language": "Français entendu sur extrait",
+            "credits": "https://horscine.org/film/sous-les-paillettes-la-marge/",
+            "audioAt": 247
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "lillusion-du-grand-boza",
+    "title": "L'illusion du grand Boza",
+    "format": "court_fr",
+    "note": "Documentaire · dès 14 ans · 2019",
+    "pic": "https://horscine.org/wp-content/uploads/2023/07/lillusion-du-grand-boza.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://videos.domainepublic.net/videos/watch/486ef90c-d32f-4f83-ac59-2d00354462d2",
+            "player": "https://videos.domainepublic.net/videos/embed/9WLWXZKEQt52uf4cSKFEM1?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Collectif · HorsCiné",
+            "license": "CC BY-ND",
+            "seconds": 1785,
+            "language": "Français entendu sur extrait",
+            "credits": "https://horscine.org/film/lillusion-du-grand-boza/",
+            "audioAt": 411
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "on-a-les-epinards-mais-il-nous-manque-le-beurre",
+    "title": "On a les épinards mais il nous manque le beurre",
+    "format": "court_fr",
+    "note": "Documentaire · 2024",
+    "pic": "https://horscine.org/wp-content/uploads/2024/04/on-a-les-epinards-mais-il-nous-manque-le-beurre.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://videos.domainepublic.net/videos/watch/b1e136c7-69e2-474d-89c6-d900f0155cce",
+            "player": "https://videos.domainepublic.net/videos/embed/nXZr9WAq5SzqDRYy2ticMq?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Primitivi",
+            "license": "CC BY-ND",
+            "seconds": 459,
+            "language": "Français entendu sur extrait",
+            "credits": "https://horscine.org/film/on-a-les-epinards-mais-il-nous-manque-le-beurre/",
+            "audioAt": 247
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "otium-vitae",
+    "title": "Otium vitae",
+    "format": "court_fr",
+    "note": "Documentaire · 2019",
+    "pic": "https://horscine.org/wp-content/uploads/2023/02/otium-vitae.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://videos.domainepublic.net/videos/watch/a724efd1-d5f9-46c9-9cc8-bd401df17f31",
+            "player": "https://videos.domainepublic.net/videos/embed/mD6UXPM8WGqnbpCYeTLkWr?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Chloé Minssieux",
+            "license": "Art libre selon HorsCiné",
+            "seconds": 1799,
+            "language": "Français entendu sur extrait",
+            "credits": "https://horscine.org/film/otium-vitae/",
+            "audioAt": 411
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "marseille-capitale-de-la-rupture",
+    "title": "Marseille, capitale de la rupture",
+    "format": "court_fr",
+    "note": "Documentaire · 2013",
+    "pic": "https://horscine.org/wp-content/uploads/2021/05/marseille-capitale-de-la-rupture.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://videos.domainepublic.net/videos/watch/46c46791-c348-4b8d-988c-87d26e9a2338",
+            "player": "https://videos.domainepublic.net/videos/embed/9JQLMKeba2ga2sqHSh96K7?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "La Rabia del Pueblo",
+            "license": "CC BY-SA",
+            "seconds": 1213,
+            "language": "Français entendu sur extrait",
+            "credits": "https://horscine.org/film/marseille-capitale-de-la-rupture/",
+            "audioAt": 192
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "chronique-urbaine-cite-bassens",
+    "title": "Chronique Urbaine : cité Bassens",
+    "format": "court_fr",
+    "note": "Documentaire · 2015",
+    "pic": "https://horscine.org/wp-content/uploads/2020/11/chroniqueurbainecitebassens.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://videos.domainepublic.net/videos/watch/478671bd-b0e1-452a-8994-9148f829a4f6",
+            "player": "https://videos.domainepublic.net/videos/embed/9QgCGLBz2qoVv12mNvJd8h?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Primitivi",
+            "license": "CC BY-SA",
+            "seconds": 760,
+            "language": "Français entendu sur extrait",
+            "credits": "https://horscine.org/film/chronique-urbaine-cite-bassens/",
+            "audioAt": 192
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "17oct61",
+    "title": "17 oct. 61",
+    "format": "court_fr",
+    "note": "Documentaire · 2014",
+    "pic": "https://horscine.org/wp-content/uploads/2021/10/17oct61.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://videos.domainepublic.net/videos/watch/2fded107-164f-46cf-a1ac-44db8193aba5",
+            "player": "https://videos.domainepublic.net/videos/embed/6URpvR82Rdd5UoF5ZKxSZc?p2p=0&autoplay=0",
+            "provider": "peertube",
+            "author": "Primitivi",
+            "license": "CC BY-SA",
+            "seconds": 485,
+            "language": "Français entendu sur extrait",
+            "credits": "https://horscine.org/film/17oct61/",
+            "audioAt": 192
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "sintel",
+    "title": "Sintel",
+    "format": "court",
+    "note": "Animation · adaptation française de Touhoppai",
+    "pic": "https://i.ytimg.com/vi/07mOxj7jGlo/hqdefault.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://www.youtube.com/watch?v=07mOxj7jGlo",
+            "player": "https://www.youtube.com/embed/07mOxj7jGlo",
+            "provider": "youtube",
+            "author": "Touhoppai",
+            "license": "YouTube · droits à vérifier",
+            "seconds": 1023,
+            "language": "VF annoncée par la chaîne",
+            "audioAt": null
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "working-mom",
+    "title": "Working Mom",
+    "format": "film",
+    "note": "Comédie romantique",
+    "pic": "https://i.ytimg.com/vi/2wxvX-JCOA4/hqdefault.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://www.youtube.com/watch?v=2wxvX-JCOA4",
+            "player": "https://www.youtube.com/embed/2wxvX-JCOA4",
+            "provider": "youtube",
+            "author": "Boxoffice | Nouveautés & Films Complets",
+            "license": "YouTube · droits à vérifier",
+            "seconds": 5254,
+            "language": "VF annoncée par la chaîne",
+            "audioAt": null
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "famille-pas-comme",
+    "title": "Une famille pas comme les autres",
+    "format": "film",
+    "note": "Comédie dramatique · multilingue",
+    "pic": "https://i.ytimg.com/vi/DUoNZt11Bzo/hqdefault.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://www.youtube.com/watch?v=DUoNZt11Bzo",
+            "player": "https://www.youtube.com/embed/DUoNZt11Bzo",
+            "provider": "youtube",
+            "author": "Boxoffice | DRAMES | Film Complets",
+            "license": "YouTube · droits à vérifier",
+            "seconds": 5231,
+            "language": "Audio français à sélectionner",
+            "audioAt": null
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "fatal-blade",
+    "title": "Fatal Blade",
+    "format": "film",
+    "note": "Action · multilingue",
+    "pic": "https://i.ytimg.com/vi/pzxezD41lZA/hqdefault.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://www.youtube.com/watch?v=pzxezD41lZA",
+            "player": "https://www.youtube.com/embed/pzxezD41lZA",
+            "provider": "youtube",
+            "author": "Boxoffice | Nouveautés & Films Complets",
+            "license": "YouTube · droits à vérifier",
+            "seconds": 5384,
+            "language": "Audio français à sélectionner",
+            "audioAt": null
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "addicted",
+    "title": "Addicted",
+    "format": "film",
+    "note": "Drame · multilingue",
+    "pic": "https://i.ytimg.com/vi/VzJuUVqgWAo/hqdefault.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://www.youtube.com/watch?v=VzJuUVqgWAo",
+            "player": "https://www.youtube.com/embed/VzJuUVqgWAo",
+            "provider": "youtube",
+            "author": "Boxoffice | Nouveautés & Films Complets",
+            "license": "YouTube · droits à vérifier",
+            "seconds": 5628,
+            "language": "Audio français à sélectionner",
+            "audioAt": null
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "six-guns",
+    "title": "The 6 Guns Girl",
+    "format": "film",
+    "note": "Western",
+    "pic": "https://i.ytimg.com/vi/E2xz1tDMsFs/hqdefault.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://www.youtube.com/watch?v=E2xz1tDMsFs",
+            "player": "https://www.youtube.com/embed/E2xz1tDMsFs",
+            "provider": "youtube",
+            "author": "Boxoffice | ACTION | Films Complets",
+            "license": "YouTube · droits à vérifier",
+            "seconds": 4596,
+            "language": "VF annoncée par la chaîne",
+            "audioAt": null
+          }
+        ]
+      }
+    ],
+    "nouveau": true
+  },
+  {
+    "id": "hui-buh",
+    "title": "Hui Buh et le château de la sorcière",
+    "format": "film",
+    "note": "Aventure familiale",
+    "pic": "https://i.ytimg.com/vi/7RuLC00LEqk/hqdefault.jpg",
+    "parts": [
+      {
+        "name": "Film complet",
+        "sources": [
+          {
+            "url": "https://www.youtube.com/watch?v=7RuLC00LEqk",
+            "player": "https://www.youtube.com/embed/7RuLC00LEqk",
+            "provider": "youtube",
+            "author": "My Digital Channel _ Films Complets",
+            "license": "YouTube · droits à vérifier",
+            "seconds": 5095,
+            "language": "VF annoncée par la chaîne",
+            "audioAt": null
+          }
+        ]
+      }
+    ],
+    "nouveau": true
   }
 ];
 

@@ -14,7 +14,7 @@ const out = [
   providers,
   routes,
   'const files = new Map([',
-  ...await Promise.all([['/','index.html','text/html'],['/zap.js','zap.js','text/javascript'],['/style.css','style.css','text/css']]
+  ...await Promise.all([['/','index.html','text/html'],['/zap.js','zap.js','text/javascript'],['/lecteur.js','lecteur.js','text/javascript'],['/style.css','style.css','text/css']]
     .map(async ([path,file,mime])=>'  '+JSON.stringify([path,[mime,await read(file)]])+',')),
   '  ["/catalogue.js",["text/javascript","globalThis.zapCatalogue = "+JSON.stringify(globalThis.zapCatalogue)+";"]]',
   '])',

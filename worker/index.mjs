@@ -3,7 +3,8 @@ import {checkSource,identify} from './providers.mjs'
 
 const works = globalThis.zapCatalogue
 const index = new Map(works.map(w=>[w.id,w]))
-const all = works.flatMap(w=>w.parts.flatMap(p=>p.sources))
+const parts = works.flatMap(w=>w.parts)
+const all = parts.flatMap(p=>p.sources)
 const providers = ['youtube','peertube','wikimedia']
 const counts = Object.fromEntries(providers.map(k=>[k,all.filter(s=>s.provider===k).length]))
 for (const source of all) identify(source)
@@ -31,7 +32,7 @@ function catalogue(req,url) {
       (provider && !providers.includes(provider)) || (audio && audio!=='fr'))
     return json(req,{error:'Filtre invalide'},400)
   const items=works.filter(w=>
-    (!q || normalize([w.title,w.note,w.parts[0].sources[0].author].join(' ')).includes(q)) &&
+    (!q || normalize([w.title,w.note,...w.parts.flatMap(p=>[p.name,...p.sources.map(s=>s.author)])].join(' ')).includes(q)) &&
     (!format || w.format===format) &&
     (!provider || w.parts.some(p=>p.sources.some(s=>s.provider===provider))) &&
     (!audio || w.parts.every(p=>p.sources.some(s=>s.audioAt!=null))))
@@ -43,9 +44,11 @@ export async function route(req,env={},network=fetch,cache=(typeof caches==='und
   const path = url.pathname
   if (path!=='/api' && !path.startsWith('/api/')) return env.ASSETS.fetch(req)
   if (req.method!=='GET' && req.method!=='HEAD') return json(req,{error:'Lecture seule'},405)
-  if (path==='/api/health') return json(req,{ok:true,service:'zap',version:1})
+  if (path==='/api/health') return json(req,{ok:true,service:'zap',version:2})
   if (path==='/api/stats') return json(req,{
     country:'CD',titles:works.length,links:all.length,providers:counts,
+    parts:parts.length, withAlternative:parts.filter(p=>p.sources.length>1).length,
+    newTitles:works.filter(w=>w.nouveau).length, youtubePlayer:'iframe-api',
     sampledFrench:works.filter(w=>w.parts.every(p=>p.sources.some(s=>s.audioAt!=null))).length,
     verifiedPlaybackCD:0, youtubeMode:env.YOUTUBE_API_KEY?'youtube-data':'oembed'
   })

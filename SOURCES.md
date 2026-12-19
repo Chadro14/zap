@@ -4,40 +4,49 @@
 
 ## Essayer Zap
 
-Le Worker Cloudflare `zap-rdc` sert l’interface et l’API sur le même domaine. Le catalogue est une sélection de 43 titres et 78 liens. Pour le mettre à jour, modifier `catalogue.js`, lancer les tests puis redéployer. Le mode local de secours utilise cette même sélection si l’API ne répond pas.
+Le Worker Cloudflare `zap-rdc` sert l’interface et l’API sur le même domaine. Le catalogue est une sélection de 69 titres et 117 liens. Pour le mettre à jour, modifier `catalogue.js`, lancer les tests puis redéployer. Le mode local de secours utilise cette même sélection si l’API ne répond pas.
 
 Avec Node 22.19 ou ultérieur, lancer `npm ci` puis `npm run dev` pour tester l’interface sur HTTP. La commande `npm run check` exécute les tests hors ligne et simule le déploiement. La commande facultative `npm run verify` interroge les services de métadonnées en ligne. Son code de sortie est 2 si une source reste à vérifier.
 
-Pour une première publication, vérifier le compte Cloudflare cible et la disponibilité du nom, puis exécuter `npm run deploy` avec Wrangler authentifié. La compilation prépare uniquement les quatre fichiers publics et les en-têtes. Vérifier ensuite `/api/health`, `/api/stats`, `/api/catalogue` et `/api/titres/ada/parties/1` sur l’adresse publiée.
+Pour une première publication, vérifier le compte Cloudflare cible et la disponibilité du nom, puis exécuter `npm run deploy` avec Wrangler authentifié. La compilation prépare uniquement les cinq fichiers publics et les en-têtes. Vérifier ensuite `/api/health`, `/api/stats`, `/api/catalogue` et `/api/titres/ada/parties/1` sur l’adresse publiée.
 
 Pour un déploiement manuel sans autoriser l’accès à GitHub, lancer `npm run standalone` puis copier tout le fichier généré `cloudflare/worker.js` dans l’éditeur du Worker Cloudflare. Il intègre les ressources de l’interface et fonctionne sans liaison ASSETS. Répéter cette étape après chaque modification si ce mode est utilisé. Le déploiement Wrangler reste possible sous le même nom.
 
 - `GET /api/catalogue` accepte les filtres `q`, `format`, `source` et `audio=fr`. Le dernier filtre sélectionne les titres pour lesquels un extrait français a été relevé pour chaque partie.
 - `GET /api/titres/{id}` renvoie une fiche. Ajouter `/parties/{numero}` à partir de 1 pour vérifier les lecteurs de cette partie. Le serveur consulte uniquement les API JSON des sources du catalogue, sans suivre les redirections.
-- YouTube utilise oEmbed par défaut. Le secret facultatif `YOUTUBE_API_KEY`, à définir dans Cloudflare uniquement, active le contrôle des restrictions déclarées pour le pays CD via YouTube Data API. Les autres contrôles utilisent PeerTube et Wikimedia Commons. Le statut `metadata` indique qu’une fiche compatible a été obtenue. Il ne garantit ni la lecture depuis la RDC ni les droits de diffusion.
+- Pour les métadonnées, YouTube utilise oEmbed par défaut. Le secret facultatif `YOUTUBE_API_KEY`, à définir dans Cloudflare uniquement, active le contrôle des restrictions déclarées pour le pays CD via YouTube Data API. Les autres contrôles utilisent PeerTube et Wikimedia Commons. Le statut `metadata` indique qu’une fiche compatible a été obtenue. Il ne garantit ni la lecture depuis la RDC ni les droits de diffusion.
 - Seuls les résultats de contrôle et leur date sont mis en cache par le Worker, pendant six heures en cas de succès, quinze minutes si une vérification est nécessaire et une minute en cas d’incertitude technique. Les vidéos sont lues directement chez les fournisseurs. Zap ne télécharge, ne relaie et ne conserve aucune vidéo sur le serveur.
 
-Ouvrir la loupe pour consulter les 43 fiches. Sélectionner le filtre **4 nouveautés** ou **Français entendu**. Le bouton **RDC** affiche les résultats déclarés et permet de les exporter. Les essais sont enregistrés dans le navigateur par adresse de lecteur. Il faut essayer chaque partie d’un programme avant qu’il soit marqué comme testé. Les essais ne vérifient pas automatiquement le pays de la connexion.
+Ouvrir la loupe pour consulter les 69 fiches. Sélectionner le filtre **Nouveautés**, **Avec secours** ou **Français entendu**. Le bouton **RDC** affiche les résultats déclarés et permet de les exporter. Les essais sont enregistrés dans le navigateur par adresse de lecteur. Il faut essayer chaque partie d’un programme avant qu’il soit marqué comme testé. Les essais ne vérifient pas automatiquement le pays de la connexion.
 
 Les images viennent des sites éditeurs et des hébergeurs. Les lecteurs sont chargés à l’ouverture des fiches. Chaque fournisseur peut recevoir les informations techniques de connexion du navigateur. Aucun fichier vidéo n’est stocké dans ce dépôt et les flux ne transitent pas par Zap. Aucune publicité n’est active.
+
+## Lecture et secours
+
+Le script `lecteur.js` charge l’[API officielle YouTube IFrame](https://developers.google.com/youtube/iframe_api_reference) à la demande. La lecture fonctionne sans clé YouTube Data. Chaque iframe YouTube signale son origine. Le lecteur transmet les erreurs, dont 100, 101, 150 et 153. Zap attend une progression réelle du temps de lecture. Il distingue le clic en attente, l’autorisation de lecture automatique refusée et la pause. Les lecteurs PeerTube signalent l’état de lecture via les [événements du lecteur intégré](https://docs.joinpeertube.org/api/embed-player). Le lecteur Commons utilise les événements HTML vidéo natifs.
+
+En cas d’erreur, de lecteur non initialisé après 22 secondes ou de démarrage bloqué pendant 15 secondes, Zap cherche une autre source de la même partie. Les sources retirées, exclues de la RDC ou à examiner sont écartées. Le décompte est suspendu si la page est masquée. Chaque source n’est essayée qu’une fois par tentative. Le nouveau lecteur peut demander un clic. Si les options sont épuisées, la fenêtre propose de réessayer ou d’ouvrir la page du fournisseur.
+
+13 parties sur 104 ont un second hébergeur. Il s’agit de [Sprite Fright en VF](https://www.youtube.com/watch?v=wytt9Pl11HM) et de [sa version HorsCiné](https://horscine.org/film/sprite-fright/), de [Pepper & Carrot 3](https://www.youtube.com/watch?v=l28j_U269iQ), de Bouh !, d’Ada & Zangemann et des neuf épisodes de [Share Alike](https://sharealike.dailleurs.net/les-episodes/). La version secondaire du cinquième épisode est repérée VSM par la chaîne et un passage en français a été entendu à 6 min 51. Les autres parties disposent seulement du lien direct en cas de panne.
 
 ## Catalogue d’essai
 
 | Format | Fiches | Français entendu sur un extrait de chaque partie |
 |---|---:|---:|
-| Longs métrages, y compris documentaires | 33 | 10, dont un multilingue |
+| Films, documentaires et classiques | 40 | 11 |
+| Courts et moyens métrages hors animation | 16 | 16 |
 | Films d’animation japonais | 4 | 0 |
-| Court métrage d’animation | 1 | 1 |
+| Courts métrages d’animation | 4 | 3 |
 | Séries annoncées intégrales | 2 | 1 |
 | Premières saisons d’animé | 2 | 0 |
-| Épisode d’animation isolé | 1 | 1 |
-| **Total** | **43** | **13** |
+| Sélection de trois épisodes d’animation | 1 | 0 |
+| **Total** | **69** | **31** |
 
-Le total inclut 39 fiches de la sélection précédente et 4 nouvelles œuvres. Les 78 liens de lecteurs correspondent à des parties et des versions alternatives. Les neuf épisodes de [Share Alike](https://sharealike.dailleurs.net/les-episodes/) ont été écoutés séparément. [Noob](https://www.youtube.com/watch?v=rPC5dMVmqtw) couvre le cycle 2008–2024. [L’Attaque des Titans](https://www.youtube.com/watch?v=y9AA2fzUUgc) et [Les Mystérieuses Cités d’or](https://www.youtube.com/watch?v=vpF8cw9CnXw) restent limités à leurs premières saisons. Pepper & Carrot est limité à l’épisode 3. Les films Olive et Tom 2 à 4 restent en français probable.
+Les 26 ajouts comprennent 19 titres pour lesquels un extrait en français a été entendu sur PeerTube et 7 titres annoncés en français sur YouTube, dont certains ont plusieurs pistes audio. La nouvelle sélection de Pepper & Carrot contient les épisodes 3, 4 et 6. Seul le troisième a fait l’objet d’une écoute. Les autres épisodes manquants ne sont pas inclus. Cette fiche ne satisfait donc plus le filtre d’écoute de chaque partie. Les fiches et les crédits se trouvent dans [le catalogue](catalogue.js). Les 117 liens se répartissent entre YouTube (66), PeerTube (50) et Wikimedia Commons (1).
 
-Les 30 fiches YouTube sont des candidats. Le lecteur avait affiché une durée lors des essais, sans progression de lecture. Les droits territoriaux peuvent évoluer. Les autres liens se limitent aux programmes dont un extrait a démarré. Une écoute ponctuelle ne confirme ni la langue pendant toute la durée ni l’intégrité de l’œuvre. Aucun test ne certifie la lecture depuis un réseau congolais. Tous les droits de commercialisation restent à contrôler.
+Aucune statistique de métadonnées ne certifie le démarrage, le doublage intégral, les droits commerciaux ou la disponibilité en RDC. Le test sur une connexion congolaise doit être réalisé sur place. La commande `npm run verify` contrôle uniquement les métadonnées. Les essais de lecture restent dans le navigateur du spectateur.
 
-### Quatre nouveaux longs métrages
+### Quatre longs métrages de la sélection initiale
 
 | Œuvre et source | Durée | Écoute | Avant exploitation |
 |---|---:|---|---|
@@ -46,7 +55,7 @@ Les 30 fiches YouTube sont des candidats. Le lecteur avait affiché une durée l
 | [Le père Noël contre les Martiens](https://horscine.org/film/le-pere-noel-contre-les-martiens/) | 1 h 20 min 46 | Français à 7 min 42 | La fiche indique le domaine public. Vérifier les droits territoriaux et le doublage séparément. |
 | [Quelque chose à dire](https://www.ireams.eu/index.php/fr/production/documentaire-quelque-chose-dire) | 1 h 12 min 49 | Français à 4 min 05 | Le producteur signale plusieurs langues. CC BY-SA affichée sur PeerTube. Ne pas présenter le film comme intégralement doublé. |
 
-Les quatre nouveautés utilisent les lecteurs PeerTube des diffuseurs. Les deux nouvelles portes d’entrée sont les fiches publiques HorsCiné et la recherche fédérée Sepia Search. Les résultats d’Internet Archive, de Wikidata et d’Europeana n’ont pas été ajoutés au catalogue.
+Ces quatre titres utilisent les lecteurs PeerTube des diffuseurs. Les deux nouvelles portes d’entrée sont les fiches publiques HorsCiné et la recherche fédérée Sepia Search. Les résultats d’Internet Archive, de Wikidata et d’Europeana n’ont pas été ajoutés au catalogue.
 
 ## Recherche reproductible
 

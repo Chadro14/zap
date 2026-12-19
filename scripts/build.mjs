@@ -6,7 +6,7 @@ const out = join(root, 'dist/public')
 await rm(out, { force: true, recursive: true })
 await mkdir(out, { recursive: true })
 // Liste fermée. Aucun fichier de configuration, journal, secret ou média.
-for (const file of ['index.html', 'style.css', 'zap.js', 'catalogue.js']) {
+for (const file of ['index.html', 'style.css', 'zap.js', 'lecteur.js', 'catalogue.js']) {
   await copyFile(join(root, file), join(out, file))
 }
 await writeFile(join(out, '_headers'), `/*

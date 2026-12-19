@@ -11,7 +11,8 @@ const first=w=>w.parts[0].sources[0]
 const byId=id=>titres.find(w=>w.id===id)
 const heard=w=>w.parts.every(p=>p.sources.some(s=>s.audioAt!=null))
 const certain=w=>w.parts.every(p=>p.sources.some(s=>essais[s.url]?.result==='ok'))
-const news=['plaine','martiens','bouh','ireams']
+const isNew=w=>Boolean(w.nouveau)
+const hasSpare=w=>w.parts.some(p=>p.sources.length>1)
 const featured=[
   ['ada','Animation','Une jeune bricoleuse découvre que l’inventeur le plus puissant de la ville peut contrôler son skateboard à distance. Elle décide de reprendre la main.'],
   ['plaine','Documentaire','À Marseille, les habitants de la Plaine se mobilisent pour défendre leur place face à un projet de rénovation.'],
@@ -111,7 +112,7 @@ function hero(){
 function card(w){
   const s=first(w),art=node('span','','artwork'+(s.provider==='youtube'?' yt':''))
   const b=button('',()=>detail(w),'card')
-  const badge=w.format==='anime'?'Saison 1':w.id==='share-alike'?'9 épisodes':w.id==='noob'?'Intégrale':time(s.seconds)
+  const badge=w.format==='anime'?'Saison 1':w.id==='share-alike'?'9 épisodes':w.id==='noob'?'Intégrale':w.id==='pepper'?'3 épisodes':time(s.seconds)
   const fallback=node('span',w.title,'fallback')
   fallback.setAttribute('aria-hidden','true')
   const thumb=picture(w.pic,'')
@@ -119,8 +120,8 @@ function card(w){
   art.append(fallback,thumb,node('span',badge,'runtime'))
   if(certain(w))art.append(node('span','Testé ici','corner'))
   b.title=w.title
-  const note=w.id==='ireams'?'Multilingue':w.id==='pepper'?'Épisode 3':heard(w)?'Français entendu':'À tester'
-  b.append(art,node('b',w.title),node('small',providers[s.provider]+' · '+note))
+  const note=w.id==='ireams'?'Multilingue':w.id==='pepper'?'Sélection VF':heard(w)?'Français entendu':s.language.includes('probable')?'Français probable':'VF annoncée'
+  b.append(art,node('b',w.title),node('small',(hasSpare(w)?(w.id==='pepper'?'Secours ép. 3':'2 lecteurs'):providers[s.provider])+' · '+note))
   return b
 }
 function shelf(title,list){
@@ -164,7 +165,9 @@ function draw(){
   if(page==='home'){
     hero()
     shelf('À découvrir en français',['martiens','pepper','pt-1','plaine','share-alike','bouh','ada','ireams'].map(byId))
-    shelf('Animés et films d’animation',['titans','cites-or','olive-1','olive-2','olive-3','olive-4','ada'].map(byId))
+    shelf('Nouveautés en français',titres.filter(isNew))
+    shelf('Avec un lecteur de secours',titres.filter(hasSpare))
+    shelf('Animés et films d’animation',['titans','cites-or','sprite-fright','elephants-dream','sintel','olive-1','olive-2','olive-3','olive-4','ada','pepper'].map(byId))
     shelf('Documentaires',['bouh','pt-4','pt-2','ireams','pt-6','plaine','pt-5','pt-3'].map(byId))
     shelf('Séries intégrales',['share-alike','noob'].map(byId))
     shelf('Films à tester sur YouTube',titres.filter(w=>first(w).provider==='youtube'&&w.format==='film'))
@@ -172,16 +175,16 @@ function draw(){
   }
   const q=normalize($('query').value.trim())
   let list=titres.filter(w=>{
-    if(page==='films')return ['court','film','film_anime'].includes(w.format)
+    if(page==='films')return ['court','court_fr','moyen','film','film_anime'].includes(w.format)
     if(page==='anime')return ['animation','anime','film_anime','court'].includes(w.format)
     if(page==='series')return w.format==='serie'
     if(page==='saved')return saved.has(w.id)
-    return normalize([w.title,w.note,first(w).author,providers[first(w).provider]].join(' ')).includes(q)
-  }).filter(w=>filter==='heard'?heard(w):filter==='new'?news.includes(w.id):filter==='tried'?certain(w):true)
+    return normalize([w.title,w.note,...w.parts.flatMap(p=>[p.name,...p.sources.flatMap(s=>[s.author,providers[s.provider]])])].join(' ')).includes(q)
+  }).filter(w=>filter==='heard'?heard(w):filter==='new'?isNew(w):filter==='spare'?hasSpare(w):filter==='tried'?certain(w):true)
   if(order==='az')list.sort((a,b)=>a.title.localeCompare(b.title,'fr'))
   else list.sort((a,b)=>Number(heard(b))-Number(heard(a)))
   const tools=node('div','','tools')
-  tools.append(select('Filtrer',[['','Tous les titres'],['heard','Français entendu'],['new','4 nouveautés'],['tried','Testés ici']],filter,v=>{filter=v;draw()}),
+  tools.append(select('Filtrer',[['','Tous les titres'],['heard','Français entendu'],['new','Nouveautés'],['spare','Avec secours'],['tried','Testés ici']],filter,v=>{filter=v;draw()}),
     select('Trier',[['','Sélection'],['az','De A à Z']],order,v=>{order=v;draw()}))
   const top=node('div','','topline')
   top.append(node('h2',labels[page]+' · '+list.length),tools)
@@ -206,13 +209,19 @@ function modal(title){
 }
 const labelsCheck={
   metadata:'Fiche disponible',
-  unknown:'Vérification indisponible · lecteur de secours',
+  unknown:'Fiche non vérifiée',
   unavailable:'Indisponible chez le fournisseur',
   excluded:'Diffusion exclue en RDC',
   review:'Vidéo modifiée · vérification nécessaire'
 }
-const allowed=source=>!['unavailable','excluded','review'].includes(source.check?.status)
+const allowed=ZapPlayer.eligible
+let unmount
+function closeMedia(){
+  unmount?.()
+  unmount=null
+}
 function stopRequest(){
+  closeMedia()
   activeRequest?.abort()
   activeRequest=null
 }
@@ -220,9 +229,11 @@ function detail(w){
   const content=modal(w.title)
   const line=node('div','','topline'),choices=node('div','','actions'),box=node('div')
   line.append(node('span',w.note),bookmark(w));content.append(line)
+  const used=new Set()
   let part=w.parts[0]
   async function selectPart(index){
     stopRequest()
+    used.clear()
     part=w.parts[index]
     choices.replaceChildren()
     box.replaceChildren(node('p','Vérification du lecteur…'))
@@ -251,16 +262,29 @@ function detail(w){
         part={...part,sources:part.sources.map(s=>({...s,check:{status:'unknown'}}))}
       }
     }
-    choose(part.sources.find(s=>s.check?.status==='metadata')||part.sources.find(allowed)||part.sources[0])
+    const initial=ZapPlayer.next(part.sources,used)||part.sources[0]
+    choose(initial,initial!==part.sources[0]?'Source principale indisponible.':'')
   }
   if(w.parts.length>1)content.append(select('Programme',w.parts.map((p,i)=>[String(i),p.name]),'0',value=>{
     selectPart(Number(value))
   }))
   content.append(choices,box)
-  function choose(s){
+  function choose(s,reason='',resume=false){
+    closeMedia()
+    used.add(s.player)
     choices.replaceChildren()
-    if(part.sources.length>1)for(const [i,x] of part.sources.entries()){
-      choices.append(button(providers[x.provider]+(w.id==='bouh'?' '+(i+1):''),()=>choose(x),x===s?'cta':'secondary'))
+    const sourceName=x=>part.sources.filter(other=>other.provider===x.provider).length>1
+      ?new URL(x.url).hostname:providers[x.provider]
+    function retry(x){
+      used.clear()
+      choose(x)
+    }
+    if(part.sources.length>1)for(const x of part.sources){
+      const tab=button(sourceName(x),()=>retry(x),x===s?'cta':'secondary')
+      tab.disabled=!allowed(x)
+      tab.setAttribute('aria-pressed',String(x===s))
+      if(tab.disabled)tab.title=labelsCheck[x.check?.status]||'Indisponible'
+      choices.append(tab)
     }
     const stage=node('div','','stage'),actions=node('div','','actions'),result=node('p')
     const status=s.check?.status || 'unknown'
@@ -272,12 +296,27 @@ function detail(w){
     const media=node(s.provider==='wikimedia'?'video':'iframe')
     media.title=w.title+' · '+part.name
     if(s.provider==='wikimedia'){media.controls=true;media.playsInline=true;media.preload='metadata'}
-    else{media.allowFullscreen=true;media.allow='fullscreen; encrypted-media; picture-in-picture'}
-    if(s.provider==='youtube'&&location.protocol==='file:'){
-      const msg=node('p','Sur ce fichier local, ouvre YouTube pour regarder. Le lecteur intégré nécessite un site HTTP ou HTTPS.')
-      stage.className='';stage.append(msg,link('Ouvrir YouTube',s.url))
-    }else{media.src=s.player;stage.append(media)}
-    const info=w.id==='ireams'?'Multilingue · français entendu vers '+offset(s.audioAt):s.audioAt!=null?'Français entendu vers '+offset(s.audioAt):s.provider==='youtube'?s.language+' · Démarrage non confirmé':'Version alternative · audio à vérifier'
+    else{
+      media.allowFullscreen=true
+      media.allow='autoplay; fullscreen; encrypted-media; picture-in-picture'
+      media.referrerPolicy='strict-origin-when-cross-origin'
+    }
+    const state=node('p','Chargement du lecteur…','playState')
+    state.setAttribute('role','status')
+    const notice=node('div','','recovery')
+    if(reason)notice.append(node('span',reason+' Secours automatique sur '+sourceName(s)+'.'))
+    const again=button('Réessayer',()=>retry(s),'secondary')
+    const recover=(message,attempt)=>{
+      if(!media.isConnected||!$('modal').open)return
+      const spare=ZapPlayer.next(part.sources,used)
+      if(spare){choose(spare,sourceName(s)+' · '+message,attempt);return}
+      const end='Aucun autre lecteur disponible pour cette partie.'
+      state.textContent=message+' '+end
+      state.classList.add('warn')
+      state.append(document.createElement('br'),again,link('Voir sur '+providers[s.provider],s.url))
+    }
+    stage.append(media)
+    const info=w.id==='ireams'?'Multilingue · français entendu vers '+offset(s.audioAt):s.audioAt!=null?'Français entendu vers '+offset(s.audioAt):s.provider==='youtube'?s.language:(s.edition||'Version alternative · audio à vérifier')
     const credits=node('p',s.author+' · '+s.license)
     const links=node('div')
     links.append(link('Voir sur '+providers[s.provider],s.url))
@@ -298,8 +337,16 @@ function detail(w){
       update();draw()
       if(!ok)result.textContent+=' · Sauvegarde temporaire'
     }
-    box.replaceChildren(stage,node('small',note+' · '+providers[s.provider]+' · '+time(s.seconds)+' · '+info),credits,links,node('h3','Essai en RDC'),result,actions)
+    box.replaceChildren(notice,stage,state,node('small',note+' · '+providers[s.provider]+' · '+time(s.seconds)+' · '+info),credits,links,node('h3','Essai en RDC'),result,actions)
     update()
+    if(s.provider==='youtube'&&location.protocol==='file:'){
+      stage.remove()
+      const spare=ZapPlayer.next(part.sources,used)
+      if(spare)choose(spare,'YouTube nécessite un site web.')
+      else state.textContent='Ouvre le site de Zap en HTTPS ou utilise le lien YouTube.'
+    }else{
+      unmount=ZapPlayer.mount(media,s,text=>{state.textContent=text},recover,resume)
+    }
   }
   selectPart(0)
 }
@@ -308,13 +355,16 @@ function about(){
   const tested=titres.filter(certain).length
   const notes=[
     ['Catalogue',online?'Le catalogue provient de l’API Zap. Une fiche disponible ne garantit ni la lecture ni la langue.':'Version locale. Les lecteurs externes nécessitent Internet.'],
+    ['Secours automatique','Zap essaie un autre lecteur du même épisode en cas d’erreur ou si la lecture reste bloquée au démarrage. Sur certains appareils, il faut appuyer à nouveau sur Lecture. Le filtre « Avec secours » affiche les titres dont au moins une partie a une seconde source.'],
     ['Sur cet appareil',tested+' programme(s) avec image et voix françaises signalées pour chaque partie. Pour une série, vérifie chaque épisode.'],
     ['Langue et territoire','Français entendu indique un court passage écouté. Certains films sont multilingues. Les lecteurs restent à contrôler depuis la RDC.'],
-    ['Qui diffuse les vidéos ?','Les vidéos sont lues par les hébergeurs. Les images et lecteurs externes peuvent transmettre des informations techniques à ces services. Les favoris et essais restent dans le navigateur.'],
+    ['Qui diffuse les vidéos ?','Les vidéos sont lues par les hébergeurs. Le lecteur YouTube utilise l’API YouTube IFrame. Les images et lecteurs externes peuvent transmettre des informations techniques à ces services. Les favoris et essais restent dans le navigateur.'],
     ['Droits','Aucune publicité sur cette version. Les autorisations de diffusion commerciale et les droits sur les doublages restent à vérifier.']
   ]
   for(const [h,p] of notes)content.append(node('h3',h),node('p',p))
   content.append(link('Bilan des sources','https://github.com/Chadro14/zap/blob/main/SOURCES.md'))
+  content.append(node('p','En utilisant le lecteur YouTube, tu acceptes ses conditions d’utilisation.'))
+  content.append(link('Conditions YouTube','https://www.youtube.com/t/terms'),link('Confidentialité Google','https://policies.google.com/privacy'))
   const actions=node('div','','actions')
   actions.append(button('Exporter mes essais',()=>{
     const a=node('a')

@@ -1,6 +1,6 @@
 const hosts = new Set([
   'videos.domainepublic.net', 'media.fsfe.org', 'tube.aquilenet.fr',
-  'indymotion.fr', 'videos.cemea.org'
+  'indymotion.fr', 'videos.cemea.org', 'aperi.tube'
 ])
 const agent = 'ZapRDC/1.0 (https://github.com/Chadro14/zap)'
 const inflight = new Map()

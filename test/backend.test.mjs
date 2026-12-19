@@ -14,11 +14,15 @@ test('Catalogue, recherche, filtres et statistiques',async()=>{
   assert.equal(raw.status,200)
   assert.deepEqual((await raw.json()).items,works)
   const stats=await (await read('/api/stats')).json()
-  assert.equal(stats.links,78)
-  assert.deepEqual(stats.providers,{youtube:55,peertube:22,wikimedia:1})
-  assert.equal(stats.sampledFrench,13)
+  assert.equal(stats.links,117)
+  assert.deepEqual(stats.providers,{youtube:66,peertube:50,wikimedia:1})
+  assert.equal(stats.sampledFrench,31)
   assert.equal(stats.verifiedPlaybackCD,0)
-  for (const [filter,count] of [['audio=fr',13],['source=wikimedia',1],['q=cites',1],['format=serie',2],['source=youtube&audio=fr',0],['source=peertube&format=film',10]]){
+  assert.equal(stats.newTitles,26)
+  assert.equal(stats.withAlternative,13)
+  assert.equal(stats.parts,104)
+  assert.equal(stats.youtubePlayer,'iframe-api')
+  for (const [filter,count] of [['audio=fr',31],['source=wikimedia',1],['q=cites',1],['format=serie',2],['source=youtube&audio=fr',1],['source=peertube&format=film',11]]){
     assert.equal((await (await read('/api/catalogue?'+filter)).json()).count,count)
   }
   assert.equal((await read('/api/catalogue?format=bogus')).status,400)
@@ -123,7 +127,7 @@ test('Refus du binaire, des redirections, des réponses excessives et des erreur
   }
   assert.equal((await inspect(yt,null,async()=>new Response(null,{status:410}))).status,'unavailable')
 })
-test('Les 43 fiches restent consultables sans appel externe au chargement',async()=>{
+test('Les 69 fiches restent consultables sans appel externe au chargement',async()=>{
   let calls=0
   for(const w of works){
     const remote=await read('/api/titres/'+w.id,()=>{calls++})
@@ -136,7 +140,7 @@ test('L’édition autonome sert uniquement Zap et les API attendues',async()=>{
   const {readFile} = await import('node:fs/promises')
   const {default:worker} = await import('../cloudflare/worker.js')
   const call=async path=>worker.fetch(new Request(origin+path),{})
-  for(const file of ['index.html','style.css','zap.js']){
+  for(const file of ['index.html','style.css','zap.js','lecteur.js']){
     const response=await call(file==='index.html'?'/':'/'+file)
     assert.equal(response.status,200)
     assert.equal(await response.text(),await readFile(new URL('../'+file,import.meta.url),'utf8'))
