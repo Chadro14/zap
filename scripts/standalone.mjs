@@ -23,7 +23,7 @@ const out = [
     const path = new URL(req.url).pathname
     if (req.method !== 'GET' && req.method !== 'HEAD')
       return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}})
-    if (path === '/index.html') return Response.redirect(new URL('/',req.url),301)
+    if (path === '/index.html') return Response.redirect(new URL('/',req.url).href,301)
     const file = files.get(path)
     if (!file) return new Response(null,{status:404})
     return new Response(req.method==='HEAD'?null:file[1],{headers:{

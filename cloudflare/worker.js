@@ -95,7 +95,7 @@ async function inspect(source, key, network = fetch) {
     }
     const api = new URL('https://www.googleapis.com/youtube/v3/videos')
     api.search = new URLSearchParams({part:'status,contentDetails,snippet', id, key,
-      fields:'items(id,status(privacyStatus,embeddable),contentDetails(regionRestriction,duration),snippet(defaultAudioLanguage))'})
+      fields:'items(id,status(privacyStatus,embeddable),contentDetails(regionRestriction,duration),snippet(defaultAudioLanguage))'}).toString()
     const data = await requestJSON(api.href, network)
     if (!Array.isArray(data.items)) throw Error('Réponse YouTube incorrecte')
     const item = data.items.find(x => x.id === id)
@@ -120,7 +120,7 @@ async function inspect(source, key, network = fetch) {
     return result(changed?'review':'metadata','peertube')
   }
   const api = new URL('https://commons.wikimedia.org/w/api.php')
-  api.search = new URLSearchParams({action:'query',titles:id,prop:'videoinfo',viprop:'url|size|duration',format:'json'})
+  api.search = new URLSearchParams({action:'query',titles:id,prop:'videoinfo',viprop:'url|size|duration',format:'json'}).toString()
   const doc = await requestJSON(api.href,network)
   const page = Object.values(doc.query?.pages || {})[0]
   if (page && 'missing' in page) return result('unavailable','mediawiki')
@@ -132,7 +132,7 @@ async function inspect(source, key, network = fetch) {
   return result(changed?'review':'metadata','mediawiki')
 }
 
-async function checkSource(source, env, origin, network = fetch, cache = globalThis.caches?.default) {
+async function checkSource(source, env, origin, network = fetch, cache = (typeof caches==='undefined'?undefined:caches.default)) {
   const id = identify(source)
   const mode = source.provider === 'youtube' && env.YOUTUBE_API_KEY ? 'data' : 'public'
   const path = [source.provider,mode,new URL(source.url).hostname,id,source.seconds,source.player]
@@ -200,7 +200,7 @@ function catalogue(req,url) {
   return json(req,{country:'CD',count:items.length,items},200,url.search?'no-store':'public, max-age=120')
 }
 
-async function route(req,env={},network=fetch,cache=globalThis.caches?.default) {
+async function route(req,env={},network=fetch,cache=(typeof caches==='undefined'?undefined:caches.default)) {
   const url = new URL(req.url)
   const path = url.pathname
   if (path!=='/api' && !path.startsWith('/api/')) return env.ASSETS.fetch(req)
@@ -245,7 +245,7 @@ const ASSETS = {
     const path = new URL(req.url).pathname
     if (req.method !== 'GET' && req.method !== 'HEAD')
       return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}})
-    if (path === '/index.html') return Response.redirect(new URL('/',req.url),301)
+    if (path === '/index.html') return Response.redirect(new URL('/',req.url).href,301)
     const file = files.get(path)
     if (!file) return new Response(null,{status:404})
     return new Response(req.method==='HEAD'?null:file[1],{headers:{

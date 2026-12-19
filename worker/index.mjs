@@ -38,7 +38,7 @@ function catalogue(req,url) {
   return json(req,{country:'CD',count:items.length,items},200,url.search?'no-store':'public, max-age=120')
 }
 
-export async function route(req,env={},network=fetch,cache=globalThis.caches?.default) {
+export async function route(req,env={},network=fetch,cache=(typeof caches==='undefined'?undefined:caches.default)) {
   const url = new URL(req.url)
   const path = url.pathname
   if (path!=='/api' && !path.startsWith('/api/')) return env.ASSETS.fetch(req)

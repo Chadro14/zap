@@ -93,7 +93,7 @@ export async function inspect(source, key, network = fetch) {
     }
     const api = new URL('https://www.googleapis.com/youtube/v3/videos')
     api.search = new URLSearchParams({part:'status,contentDetails,snippet', id, key,
-      fields:'items(id,status(privacyStatus,embeddable),contentDetails(regionRestriction,duration),snippet(defaultAudioLanguage))'})
+      fields:'items(id,status(privacyStatus,embeddable),contentDetails(regionRestriction,duration),snippet(defaultAudioLanguage))'}).toString()
     const data = await requestJSON(api.href, network)
     if (!Array.isArray(data.items)) throw Error('Réponse YouTube incorrecte')
     const item = data.items.find(x => x.id === id)
@@ -118,7 +118,7 @@ export async function inspect(source, key, network = fetch) {
     return result(changed?'review':'metadata','peertube')
   }
   const api = new URL('https://commons.wikimedia.org/w/api.php')
-  api.search = new URLSearchParams({action:'query',titles:id,prop:'videoinfo',viprop:'url|size|duration',format:'json'})
+  api.search = new URLSearchParams({action:'query',titles:id,prop:'videoinfo',viprop:'url|size|duration',format:'json'}).toString()
   const doc = await requestJSON(api.href,network)
   const page = Object.values(doc.query?.pages || {})[0]
   if (page && 'missing' in page) return result('unavailable','mediawiki')
@@ -130,7 +130,7 @@ export async function inspect(source, key, network = fetch) {
   return result(changed?'review':'metadata','mediawiki')
 }
 
-export async function checkSource(source, env, origin, network = fetch, cache = globalThis.caches?.default) {
+export async function checkSource(source, env, origin, network = fetch, cache = (typeof caches==='undefined'?undefined:caches.default)) {
   const id = identify(source)
   const mode = source.provider === 'youtube' && env.YOUTUBE_API_KEY ? 'data' : 'public'
   const path = [source.provider,mode,new URL(source.url).hostname,id,source.seconds,source.player]
