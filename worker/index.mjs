@@ -6,8 +6,8 @@ import {listing,allowed} from './providers.mjs';
 const session='__Host-zap', pairing='__Host-zap-device';
 const cookie=(name,value,seconds)=>name+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+seconds;
 const read=(req,name)=>(req.headers.cookie||'').split(/; */).find(c=>c.startsWith(name+'='))?.slice(name.length+1);
-const types={'index.html':'text/html','zap.js':'text/javascript','lecteur.js':'text/javascript','style.css':'text/css','cinema.svg':'image/svg+xml'};
-const policy="default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' https://thumb.wikimedia.org https://upload.wikimedia.org https://archive.org https://*.archive.org; media-src https://upload.wikimedia.org https://archive.org https://*.archive.org";
+const types={'free.json':'application/json','free.js':'text/javascript','index.html':'text/html','zap.js':'text/javascript','lecteur.js':'text/javascript','style.css':'text/css','cinema.svg':'image/svg+xml'};
+const policy="default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; img-src 'self' https://i.ytimg.com https://thumb.wikimedia.org https://upload.wikimedia.org https://archive.org https://*.archive.org; media-src https://upload.wikimedia.org https://archive.org https://*.archive.org";
 const error=(status,code)=>Object.assign(new Error(code),{status,code});
 async function body(req) {
   if (req.headers['content-type']?.split(';')[0]!=='application/json') throw error(415,'json');
@@ -57,7 +57,7 @@ export function createZap({origin,database,load,now=Date.now}) {
       res.end(JSON.stringify(data));
     };
     if(req.headers.host!==canonical.host || url.origin!==origin) return json({error:'host'},421);
-    if(path==='/api/health' && method==='GET') return json({service:'zap',version:4});
+    if(path==='/api/health' && method==='GET') return json({service:'zap',version:5});
     const asset=assets.get(path==='/'?'/index.html':path);
     if(asset && (method==='GET'||method==='HEAD')) {
       res.setHeader('Content-Type',asset.type+'; charset=utf-8');
@@ -122,7 +122,7 @@ export function createZap({origin,database,load,now=Date.now}) {
   const server=createServer({headersTimeout:10000,requestTimeout:15000,keepAliveTimeout:5000,maxHeaderSize:8192},(req,res)=>{
     res.setHeader('Cache-Control','private, no-store');
     res.setHeader('Content-Security-Policy',policy);
-    res.setHeader('Referrer-Policy','no-referrer');
+    res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
     res.setHeader('X-Frame-Options','DENY');
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Strict-Transport-Security','max-age=31536000');

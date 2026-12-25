@@ -8,6 +8,22 @@ function burnFragment(){
 }
 let items=[],matches=[],category=0,pageSize=24,shown=0,pairID=0,expires=0,clock,poll,sessionTimer,logged=false;
 const saved=new Set();
+const discovery=createDiscovery();
+function mode(publicView){
+  $('switch').hidden=false;
+  $('switch').textContent=publicView?(logged?'Ma collection':'Accès Sayuri'):'Accès gratuit';
+  if(publicView){cancel();discovery.show()}
+  else discovery.hide();
+}
+$('switch').onclick=()=>{
+  const next=!discovery.visible();
+  history.replaceState(null,'',next?'/?vue=gratuit':'/?vue=sayuri');
+  mode(next);
+  if(!next){
+    window.scrollTo(0,0);
+    (logged?$('tabs').firstChild:$('pair')).focus({preventScroll:true});
+  }
+};
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const tabs=[['Tout',()=>true],['Films',x=>!x.episode],['Animes',x=>x.animation],['Japon',x=>x.japan],['Épisodes',x=>x.episode],['40 min et +',x=>x.seconds>=2400],['Ma liste',x=>saved.has(x.id)]];
 function say(s){$('status').textContent=s}
@@ -27,14 +43,23 @@ function cancel(){
   ++pairID;clearInterval(clock);clearTimeout(poll);
   $('code').textContent='';$('pending').hidden=true;$('login').hidden=false;$('pair').disabled=false;
 }
-function gate(msg){
+function gate(msg,showFree=false){
   cancel();logged=false;clearInterval(sessionTimer);
   if(!$('viewer').hidden)viewer.close();
   $('gate').hidden=false;$('library').hidden=true;$('identity').hidden=false;$('tools').hidden=true;
   $('grid').textContent='';$('search').value='';$('credit').textContent='';$('film').textContent='';
-  items=[];matches=[];category=0;saved.clear();say(msg);$('pair').focus({preventScroll:true});
+  items=[];matches=[];category=0;saved.clear();say(msg);mode(showFree);if(!showFree)$('pair').focus({preventScroll:true});
 }
-function lost(){gate('Accès expiré. Demande un nouveau lien avec .netflix 5.')}
+function lost(){
+  if(discovery.visible()){
+    clearInterval(sessionTimer);logged=false;
+    $('library').hidden=true;$('tools').hidden=true;$('identity').hidden=false;
+    $('grid').textContent='';$('search').value='';$('gate').hidden=false;
+    items=[];matches=[];category=0;saved.clear();
+    say('Accès expiré. Demande un nouveau lien avec .netflix 5.');
+    $('switch').textContent='Accès Sayuri';
+  }else gate('Accès expiré. Demande un nouveau lien avec .netflix 5.')
+}
 function bookmark(id){
   if(saved.has(id))saved.delete(id);else saved.add(id);
   try{sessionStorage.setItem('zap-favs',JSON.stringify([...saved]))}catch{}
@@ -74,7 +99,7 @@ tabs.forEach(([label],i)=>{
 });
 $('more').onclick=()=>{const index=shown;append();$('grid').children[index].focus()};
 $('search').oninput=render;
-$('brand').onclick=()=>{if(logged){category=0;$('search').value='';render();window.scrollTo(0,0)}else $('pair').focus()};
+$('brand').onclick=()=>{if(discovery.visible()){discovery.reset();return}if(logged){category=0;$('search').value='';render();window.scrollTo(0,0)}else $('pair').focus()};
 $('exit').onclick=async()=>{
   try{await api('/logout',{});try{sessionStorage.removeItem('zap-favs')}catch{}gate('Tu es déconnecté.')}
   catch{ $('exit').textContent='Réessayer' }
@@ -85,13 +110,13 @@ async function check(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 window.addEventListener('pageshow',check);
-async function open(){
+async function open(showFree=false){
   const result=await api('/catalogue');
   cancel();items=result.items;logged=true;
   try{JSON.parse(sessionStorage.getItem('zap-favs')||'[]').forEach(x=>saved.add(x))}catch{}
   for(const x of items)x.key=norm([x.code,x.title,x.subtitle,x.credit,...x.aliases].join(' '));
   $('gate').hidden=true;$('library').hidden=false;$('identity').hidden=true;$('tools').hidden=false;
-  render();$('tabs').firstChild.focus({preventScroll:true});window.scrollTo(0,0);
+  render();mode(showFree);if(!showFree){$('tabs').firstChild.focus({preventScroll:true});window.scrollTo(0,0)}
   clearInterval(sessionTimer);sessionTimer=setInterval(check,30000);
 }
 function problem(e){
@@ -129,16 +154,17 @@ $('pair').onclick=async()=>{
   }catch(e){gate(problem(e))}
 };
 document.addEventListener('keydown',e=>{
-  const modal=!$('viewer').hidden;
-  if(modal && (e.key==='Escape'||e.key==='Backspace'||e.keyCode===10009||e.keyCode===461)){e.preventDefault();viewer.close();return}
+  const free=discovery.isOpen(),modal=free||!$('viewer').hidden;
+  if(modal && (e.key==='Escape'||e.key==='Backspace'||e.keyCode===10009||e.keyCode===461)){e.preventDefault();if(free)discovery.close();else viewer.close();return}
   const current=document.activeElement;
   if(current===$('screen'))return;
+  if(e.key==='Enter' && current===$('find')){e.preventDefault();$('shelves').querySelector('button')?.focus();return}
   if(e.key==='Enter' && current===$('search')){e.preventDefault();if($('grid').firstChild)$('grid').firstChild.focus();return}
   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.key))return;
   if(e.key==='Tab'&&!modal)return;
   const horizontal=e.key==='ArrowLeft'||e.key==='ArrowRight';
-  if(horizontal&&current===$('search'))return;
-  const buttons=Array.from((modal?$('viewer'):document).querySelectorAll('button:not(:disabled),input')).filter(b=>b.offsetWidth);
+  if(horizontal&&(current===$('search')||current===$('find')))return;
+  const buttons=Array.from((free?$('cinema'):modal?$('viewer'):document).querySelectorAll('button:not(:disabled),input,a[href],iframe')).filter(b=>b.offsetWidth);
   if(!buttons.length)return;
   e.preventDefault();
   if(e.key==='Tab'){buttons[(buttons.indexOf(current)+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();return}
@@ -156,9 +182,11 @@ document.addEventListener('keydown',e=>{
 });
 async function signIn(){
   const token=burnFragment();
-  if(token)cancel();
-  try{if(token)await api('/link',{token});await open()}
-  catch(e){gate(e.status===401&&!token?'':problem(e))}
+  const q=new URLSearchParams(location.search);
+  if(token){cancel();discovery.hide()}
+  const personal=token||q.get('vue')==='sayuri';
+  try{if(token)await api('/link',{token});await open(!personal)}
+  catch(e){gate(e.status===401&&!token?'':problem(e),!personal)}
 }
 window.addEventListener('hashchange',signIn);
 signIn();

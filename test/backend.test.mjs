@@ -33,7 +33,7 @@ test('a private grant is one-time, expires, caps screens and fails closed on rev
   a.close();
 });
 
-test('origin, cookie, stream allowlist, expired access, no public catalogue',async t=>{
+test('origin, cookie, stream allowlist, expired access, private catalogue protected',async t=>{
   const origin='https://zap.test';
   const {server,access}=createZap({origin,database:':memory:',load:async()=>({
     zapRecords:()=>[{id:'1',code:'01',title:'A',entry:{file:'test',credit:'CC0',sources:['a/ae/test.webm']}}],
@@ -50,6 +50,13 @@ test('origin, cookie, stream allowlist, expired access, no public catalogue',asy
     });
     req.on('error',reject);req.end(body?JSON.stringify(body):undefined);
   });
+  const free=await call('/free.json');
+  assert.equal(free.status,200);
+  assert.equal(JSON.parse(free.data)[0].key,'blue-lock');
+  assert.equal(free.headers['set-cookie'],undefined);
+  assert.equal(JSON.parse((await call('/api/health')).data).version,5);
+  assert.match(free.headers['content-security-policy'],/frame-src https:\/\/www\.youtube-nocookie\.com;/);
+  assert.equal(free.headers['referrer-policy'],'strict-origin-when-cross-origin');
   assert.equal((await call('/api/catalogue')).status,401);
   assert.equal((await call('/api/play/1')).status,401);
   for (const p of ['/catalogue.js','/worker/access.mjs','/.zap.json','/.env','/.zap-data/sessions.sqlite']) assert.equal((await call(p)).status,404);
