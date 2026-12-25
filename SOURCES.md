@@ -1,3 +1,5 @@
+> **Archive historique (19 décembre 2026).** Le site actuel de la branche de revue ZAP × SAYURI utilise le nouveau manifeste de 293 références et n’expose plus les anciens liens ou lecteurs. Les informations de configuration et déploiement ci-dessous ne décrivent pas la nouvelle branche. Voir [README.md](README.md). Ne pas republier l’ancien catalogue sans vérification des droits.
+
 # Zap · Bilan des sources pour la RDC
 
 **Contrôle du 19 décembre 2026.** Aucun fournisseur examiné ne donne à la fois un vaste catalogue de films, séries et animés en français, une lecture intégrée vérifiée en République démocratique du Congo, un droit commercial général et un encaissement confirmé en RDC, le tout sans frais initiaux.

@@ -39,14 +39,15 @@ test('Seuls les extraits effectivement écoutés portent un repère audio',()=>{
 })
 test('Lecteurs d’origine et hôtes autorisés',()=>{
   const html=read('index.html')
+  assert.ok(!html.includes('https://www.youtube.com')&&!html.includes('catalogue.js'))
   for(const w of works){
     assert.ok(w.parts.length && w.title)
-    assert.ok(html.includes(new URL(w.pic).origin))
+    assert.equal(new URL(w.pic).protocol,'https:')
   }
   for(const s of sources){
     const u=new URL(s.player)
     assert.equal(u.protocol,'https:')
-    assert.ok(html.includes(u.origin))
+
     if(s.provider==='youtube')assert.match(s.player,/^https:\/\/www\.youtube\.com\/embed\/[\w-]{11}$/)
     else if(s.provider==='peertube'){
       assert.equal(u.origin,new URL(s.url).origin)
