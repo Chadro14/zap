@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#090d10">
-<title>ZAP V5 · Animes et films</title>
+<title>ZAP V6 · Animes et films</title>
 <link rel="stylesheet" href="/style.css">
-<script src="/lecteur.js" defer></script><script src="/free.js" defer></script><script src="/zap.js" defer></script>
+<script src="/lecteur.js" defer></script><script src="/free.js" defer></script><script src="/heiwa.js" defer></script><script src="/zap.js" defer></script>
 </head>
 <body>
 <header>
@@ -65,11 +65,31 @@
 </div>
 </section>
 <section id="library" hidden>
+<nav id="sources" aria-label="Catalogues" hidden>
+<button id="localSource" aria-pressed="true">Ma collection</button>
+<button id="heiwaSource" aria-pressed="false">HeiwaStream</button>
+</nav>
+<div id="localPane">
 <nav id="tabs" aria-label="Filtres du catalogue"></nav>
 <div class="heading"><h2 id="section"></h2><span id="count" aria-live="polite"></span></div>
 <div id="grid"></div>
 <p id="empty" hidden>Aucun titre ici. Essaie une autre recherche ou un autre filtre.</p>
 <button id="more" class="quiet" hidden>Afficher la suite</button>
+</div>
+<div id="heiwaPane" hidden>
+  <div class="filters">
+    <nav id="heiwaTypes" aria-label="Formats"><button data-value="">Tout</button><button data-value="film">Films</button><button data-value="anime">Animes</button></nav>
+    <nav id="heiwaLang" aria-label="Langues"><button data-value="VF">VF</button><button data-value="VOSTFR">VOSTFR</button></nav>
+  </div>
+  <div class="heading"><h2 id="heiwaHeading">Films et animes</h2><span id="heiwaPage"></span></div>
+  <div id="heiwaGrid" class="tiles"></div>
+  <p id="heiwaStatus" role="status"></p>
+  <div class="buttons" id="heiwaPaging">
+    <button class="quiet" id="heiwaPrev" hidden>Page précédente</button>
+    <button class="quiet" id="heiwaRetry" hidden>Réessayer</button>
+    <button class="quiet" id="heiwaNext" hidden>Page suivante</button>
+  </div>
+</div>
 </section>
 </main>
 <section id="viewer" role="dialog" aria-modal="true" aria-label="Lecteur ZAP" hidden>
@@ -98,6 +118,20 @@
       </div>
     </div>
   </div>
+</section>
+<section id="heiwaCinema" role="dialog" aria-modal="true" aria-labelledby="heiwaTitle" hidden>
+<div class="layout">
+  <div class="bar"><button class="quiet" id="heiwaBack">← Retour</button><span class="amount">HeiwaStream</span></div>
+  <div class="watch">
+    <div id="heiwaFrame"><p id="heiwaNote" role="status"></p></div>
+    <div class="info">
+      <p class="eyebrow" id="heiwaInfo"></p><h2 id="heiwaTitle"></h2>
+      <div class="buttons" id="heiwaSeasons"></div>
+      <div id="heiwaEdits"></div>
+      <button class="quiet" id="heiwaAgain" hidden>Réessayer</button>
+    </div>
+  </div>
+</div>
 </section>
 <noscript>Active JavaScript dans ton navigateur pour ouvrir ZAP.</noscript>
 </body></html>

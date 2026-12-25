@@ -9,10 +9,11 @@ function burnFragment(){
 let items=[],matches=[],category=0,pageSize=24,shown=0,pairID=0,expires=0,clock,poll,sessionTimer,logged=false;
 const saved=new Set();
 const discovery=createDiscovery();
+const partner=createPartnerView(api,lost);
 function mode(publicView){
   $('switch').hidden=false;
   $('switch').textContent=publicView?(logged?'Ma collection':'Accès Sayuri'):'Accès gratuit';
-  if(publicView){cancel();discovery.show()}
+  if(publicView){partner.local();cancel();discovery.show()}
   else discovery.hide();
 }
 $('switch').onclick=()=>{
@@ -44,6 +45,7 @@ function cancel(){
   $('code').textContent='';$('pending').hidden=true;$('login').hidden=false;$('pair').disabled=false;
 }
 function gate(msg,showFree=false){
+  partner.configure(false);
   cancel();logged=false;clearInterval(sessionTimer);
   if(!$('viewer').hidden)viewer.close();
   $('gate').hidden=false;$('library').hidden=true;$('identity').hidden=false;$('tools').hidden=true;
@@ -52,7 +54,7 @@ function gate(msg,showFree=false){
 }
 function lost(){
   if(discovery.visible()){
-    clearInterval(sessionTimer);logged=false;
+    partner.configure(false);clearInterval(sessionTimer);logged=false;
     $('library').hidden=true;$('tools').hidden=true;$('identity').hidden=false;
     $('grid').textContent='';$('search').value='';$('gate').hidden=false;
     items=[];matches=[];category=0;saved.clear();
@@ -98,8 +100,8 @@ tabs.forEach(([label],i)=>{
   button.onclick=()=>{category=i;render()};$('tabs').append(button);
 });
 $('more').onclick=()=>{const index=shown;append();$('grid').children[index].focus()};
-$('search').oninput=render;
-$('brand').onclick=()=>{if(discovery.visible()){discovery.reset();return}if(logged){category=0;$('search').value='';render();window.scrollTo(0,0)}else $('pair').focus()};
+$('search').oninput=()=>partner.active()?partner.search():render();
+$('brand').onclick=()=>{if(discovery.visible()){discovery.reset();return}if(logged){partner.local();category=0;$('search').value='';render();window.scrollTo(0,0)}else $('pair').focus()};
 $('exit').onclick=async()=>{
   try{await api('/logout',{});try{sessionStorage.removeItem('zap-favs')}catch{}gate('Tu es déconnecté.')}
   catch{ $('exit').textContent='Réessayer' }
@@ -112,7 +114,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 window.addEventListener('pageshow',check);
 async function open(showFree=false){
   const result=await api('/catalogue');
-  cancel();items=result.items;logged=true;
+  cancel();partner.configure(result.heiwa);items=result.items;logged=true;
   try{JSON.parse(sessionStorage.getItem('zap-favs')||'[]').forEach(x=>saved.add(x))}catch{}
   for(const x of items)x.key=norm([x.code,x.title,x.subtitle,x.credit,...x.aliases].join(' '));
   $('gate').hidden=true;$('library').hidden=false;$('identity').hidden=true;$('tools').hidden=false;
@@ -154,17 +156,17 @@ $('pair').onclick=async()=>{
   }catch(e){gate(problem(e))}
 };
 document.addEventListener('keydown',e=>{
-  const free=discovery.isOpen(),modal=free||!$('viewer').hidden;
-  if(modal && (e.key==='Escape'||e.key==='Backspace'||e.keyCode===10009||e.keyCode===461)){e.preventDefault();if(free)discovery.close();else viewer.close();return}
+  const heiwa=partner.isOpen(),free=discovery.isOpen(),modal=heiwa||free||!$('viewer').hidden;
+  if(modal && (e.key==='Escape'||e.key==='Backspace'||e.keyCode===10009||e.keyCode===461)){e.preventDefault();if(heiwa)partner.close();else if(free)discovery.close();else viewer.close();return}
   const current=document.activeElement;
   if(current===$('screen'))return;
   if(e.key==='Enter' && current===$('find')){e.preventDefault();$('shelves').querySelector('button')?.focus();return}
-  if(e.key==='Enter' && current===$('search')){e.preventDefault();if($('grid').firstChild)$('grid').firstChild.focus();return}
+  if(e.key==='Enter' && current===$('search')){e.preventDefault();if(partner.active())partner.focus();else if($('grid').firstChild)$('grid').firstChild.focus();return}
   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.key))return;
   if(e.key==='Tab'&&!modal)return;
   const horizontal=e.key==='ArrowLeft'||e.key==='ArrowRight';
   if(horizontal&&(current===$('search')||current===$('find')))return;
-  const buttons=Array.from((free?$('cinema'):modal?$('viewer'):document).querySelectorAll('button:not(:disabled),input,a[href],iframe')).filter(b=>b.offsetWidth);
+  const buttons=Array.from((heiwa?$('heiwaCinema'):free?$('cinema'):modal?$('viewer'):document).querySelectorAll('button:not(:disabled),input,a[href],iframe')).filter(b=>b.offsetWidth);
   if(!buttons.length)return;
   e.preventDefault();
   if(e.key==='Tab'){buttons[(buttons.indexOf(current)+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();return}
@@ -183,7 +185,7 @@ document.addEventListener('keydown',e=>{
 async function signIn(){
   const token=burnFragment();
   const q=new URLSearchParams(location.search);
-  if(token){cancel();discovery.hide()}
+  if(token){partner.local();cancel();discovery.hide()}
   const personal=token||q.get('vue')==='sayuri';
   try{if(token)await api('/link',{token});await open(!personal)}
   catch(e){gate(e.status===401&&!token?'':problem(e),!personal)}

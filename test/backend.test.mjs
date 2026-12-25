@@ -54,7 +54,7 @@ test('origin, cookie, stream allowlist, expired access, private catalogue protec
   assert.equal(free.status,200);
   assert.equal(JSON.parse(free.data)[0].key,'blue-lock');
   assert.equal(free.headers['set-cookie'],undefined);
-  assert.equal(JSON.parse((await call('/api/health')).data).version,5);
+  assert.equal(JSON.parse((await call('/api/health')).data).version,6);
   assert.match(free.headers['content-security-policy'],/frame-src https:\/\/www\.youtube-nocookie\.com;/);
   assert.equal(free.headers['referrer-policy'],'strict-origin-when-cross-origin');
   assert.equal((await call('/api/catalogue')).status,401);
@@ -73,6 +73,8 @@ test('origin, cookie, stream allowlist, expired access, private catalogue protec
   assert.equal(list.status,200);
   assert.match(list.headers['cache-control'],/no-store/);
   assert.equal(JSON.parse(list.data).count,1);
+  assert.equal(JSON.parse(list.data).heiwa,false);
+  assert.equal((await call('/api/heiwa/catalogue',null,cookie)).status,404);
   const play=await call('/api/play/1',null,cookie);
   assert.deepEqual(JSON.parse(play.data).streams,['https://archive.org/download/allowed/test.mp4']);
   access.sync([]);

@@ -4,3 +4,6 @@ dist/
 .dev.vars*
 .env*
 *.log
+.zap-data/
+heiwastream.key
+heiwastream.json

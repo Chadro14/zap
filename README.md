@@ -1,4 +1,35 @@
-# ZAP V5 avec Sayuri
+# ZAP V6 avec Sayuri
+
+Cette branche prépare l’intégration de HeiwaStream. Le test local utilise des réponses simulées. Le profil partenaire réel, les autorisations pour le domaine et la lecture de Blue Lock n’ont pas encore été vérifiés. La V5 reste en production.
+
+## Catalogue partenaire
+
+Les nouveaux contrôles se trouvent dans la collection Sayuri après connexion. La recherche interroge le serveur par pages. Le serveur ne transmet que les champs nécessaires aux fiches et l’adresse validée du lecteur intégré. Il ne télécharge aucune vidéo. Sans configuration, le bouton HeiwaStream disparaît et aucun appel partenaire n’est envoyé.
+
+### Configuration privée
+
+Récupérer la configuration auprès du [portail partenaire](https://heiwastream.fr/api) pour le domaine de ZAP. Vérifier les conditions du lecteur, l’offre, le territoire et la diffusion sur un service avec abonnement avant activation. Les chemins et champs du fichier de simulation ne correspondent à aucune documentation validée.
+
+1. Utiliser la variable serveur `HEIWASTREAM_API_KEY` ou un fichier privé `heiwastream.key` à côté de la base de sessions de Sayuri, dans `.zap-data/`. Garder ces données hors de Git et de `dist/zap`.
+2. Créer dans ce même répertoire un fichier `heiwastream.json` conforme aux exemples officiels. Conserver ce répertoire et ses fichiers accessibles uniquement au compte du service.
+3. Tester le profil dans un répertoire de préparation avant son installation avec `node scripts/check-heiwa.mjs /chemin/du/repertoire`. Le script ne donne aucun lien signé. Il vérifie la liste des films et les lecteurs du premier épisode de Blue Lock annoncés en VF et VOSTFR.
+4. Vérifier dans un navigateur sur le domaine autorisé qu’une session active donne accès au lecteur, que l’image et le son démarrent et que le changement d’épisode fonctionne. Un chargement de cadre seul ne valide pas la lecture.
+
+### Format interne du profil
+
+Le module accepte des requêtes HTTPS GET avec réponse JSON. Si le fournisseur utilise un autre contrat, adapter le module avant activation.
+
+- `apiOrigin` et `frameOrigin` sont les origines HTTPS exactes des interfaces officielles, sans chemin. Le module vérifie que ces origines sont sous heiwastream.fr. Il refuse les redirections du serveur.
+- `header` et `prefix` indiquent l’en-tête d’authentification et son éventuel préfixe. La clé est lue séparément du profil.
+- Les dictionnaires `type` et `language` permettent de traduire les valeurs internes `film`, `anime`, `VF` et `VOSTFR`.
+- Chaque opération indique un `path` relatif à l’origine, une table `query` de paramètres et une table `fields` de chemins pointés vers les champs de réponse. Les marqueurs disponibles sont `{q}`, `{page}`, `{type}`, `{id}`, `{lang}`, `{season}` et `{episode}`, suivant l’opération. La recherche libre est acceptée uniquement dans la table de paramètres.
+- `catalogue` et éventuellement `search` attendent une liste `items` et un nombre de pages `pages` ou un booléen `next`. Chaque fiche fournit `id`, `title`, `type`, `languages` et éventuellement `year` et `poster`. Un maximum de 120 fiches par page est accepté.
+- `episodes` attend une liste `items` avec `season`, `episode` et `languages`. Le lecteur est demandé à la sélection de l’utilisateur. L’opération `player` attend un champ `url` qui pointe vers un cadre autorisé. Les fichiers vidéo et listes de lecture bruts sont refusés.
+
+Pour la recette hors ligne, `npm test` utilise des données inventées exclusivement dans `test/`. La compilation `npm run build` exclut les simulations, le profil et les secrets.
+
+## Version en ligne
+
 
 [Ouvrir ZAP](https://zap-rdc.apps.bot-hosting.cloud/)
 

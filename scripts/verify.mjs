@@ -12,4 +12,4 @@ items.forEach((r,i)=>{
   const e=rows[i].entry;
   assert.ok(e.archive || e.file && e.sources.length || e.url && allowed(e.url));
 });
-console.log('ZAP V4',items.length,'titres,',items.filter(x=>x.animation).length,'animations,',items.filter(x=>x.episode).length,'épisodes');
+console.log('ZAP · Collection Sayuri',items.length,'titres,',items.filter(x=>x.animation).length,'animations,',items.filter(x=>x.episode).length,'épisodes');

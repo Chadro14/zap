@@ -1,12 +1,13 @@
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {createAccess} from './access.mjs';
+import {loadHeiwa} from './heiwa.mjs';
 import {listing,allowed} from './providers.mjs';
 
 const session='__Host-zap', pairing='__Host-zap-device';
 const cookie=(name,value,seconds)=>name+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+seconds;
 const read=(req,name)=>(req.headers.cookie||'').split(/; */).find(c=>c.startsWith(name+'='))?.slice(name.length+1);
-const types={'free.json':'application/json','free.js':'text/javascript','index.html':'text/html','zap.js':'text/javascript','lecteur.js':'text/javascript','style.css':'text/css','cinema.svg':'image/svg+xml'};
+const types={'heiwa.js':'text/javascript','free.json':'application/json','free.js':'text/javascript','index.html':'text/html','zap.js':'text/javascript','lecteur.js':'text/javascript','style.css':'text/css','cinema.svg':'image/svg+xml'};
 const policy="default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; img-src 'self' https://i.ytimg.com https://thumb.wikimedia.org https://upload.wikimedia.org https://archive.org https://*.archive.org; media-src https://upload.wikimedia.org https://archive.org https://*.archive.org";
 const error=(status,code)=>Object.assign(new Error(code),{status,code});
 async function body(req) {
@@ -22,11 +23,12 @@ async function body(req) {
   } catch {}
   throw error(400,'json');
 }
-export function createZap({origin,database,load,now=Date.now}) {
+export function createZap({origin,database,load,now=Date.now,partner=loadHeiwa(database)}) {
   const canonical=new URL(origin);
   if(canonical.protocol!=='https:' || canonical.origin!==origin) throw Error('Invalid ZAP origin');
   const assets=new Map(Object.entries(types).map(([file,type])=>['/'+file,{
     type,bytes:readFileSync(new URL('../'+file,import.meta.url))}]));
+  const csp=partner?policy.replace('frame-src ', 'frame-src '+partner.frameOrigin+' ').replace("img-src 'self'", "img-src 'self' https://image.tmdb.org"):policy;
   const access=createAccess({database,now});
   let library, loading;
   const getLibrary=async()=>{
@@ -57,7 +59,7 @@ export function createZap({origin,database,load,now=Date.now}) {
       res.end(JSON.stringify(data));
     };
     if(req.headers.host!==canonical.host || url.origin!==origin) return json({error:'host'},421);
-    if(path==='/api/health' && method==='GET') return json({service:'zap',version:5});
+    if(path==='/api/health' && method==='GET') return json({service:'zap',version:6});
     const asset=assets.get(path==='/'?'/index.html':path);
     if(asset && (method==='GET'||method==='HEAD')) {
       res.setHeader('Content-Type',asset.type+'; charset=utf-8');
@@ -102,7 +104,23 @@ export function createZap({origin,database,load,now=Date.now}) {
     if(path==='/api/catalogue') {
       const {items}=await getLibrary();
       if(!access.check(sid)) throw error(401,'login');
-      return json({count:items.length,items});
+      return json({count:items.length,items,heiwa:!!partner});
+    }
+    if(partner&&path.startsWith('/api/heiwa/')){
+      const params=url.searchParams;
+      const value=k=>params.get(k)||'';
+      rate('partner:'+device.account,60);
+      let result;
+      if(path==='/api/heiwa/catalogue'){
+        result=await partner.catalogue({q:value('q'),page:value('page')||1,type:value('type'),lang:value('lang')});
+      }else if(path==='/api/heiwa/episodes'){
+        result=await partner.episodes(value('id'));
+      }else if(path==='/api/heiwa/player'){
+        rate('frame:'+device.account,20);
+        result=await partner.player({type:value('type'),id:value('id'),lang:value('lang'),season:value('season'),episode:value('episode')});
+      }else throw error(404,'missing');
+      if(!access.check(sid))throw error(401,'login');
+      return json(result);
     }
     const m=/^\/api\/play\/(\d{1,4})$/.exec(path);
     if(!m) throw error(404,'missing');
@@ -121,7 +139,7 @@ export function createZap({origin,database,load,now=Date.now}) {
   }
   const server=createServer({headersTimeout:10000,requestTimeout:15000,keepAliveTimeout:5000,maxHeaderSize:8192},(req,res)=>{
     res.setHeader('Cache-Control','private, no-store');
-    res.setHeader('Content-Security-Policy',policy);
+    res.setHeader('Content-Security-Policy',csp);
     res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
     res.setHeader('X-Frame-Options','DENY');
     res.setHeader('X-Content-Type-Options','nosniff');
