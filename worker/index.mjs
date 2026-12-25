@@ -1,76 +1,139 @@
-import '../catalogue.js'
-import {checkSource,identify} from './providers.mjs'
+import {createServer} from 'node:http';
+import {readFileSync} from 'node:fs';
+import {createAccess} from './access.mjs';
+import {listing,allowed} from './providers.mjs';
 
-const works = globalThis.zapCatalogue
-const index = new Map(works.map(w=>[w.id,w]))
-const parts = works.flatMap(w=>w.parts)
-const all = parts.flatMap(p=>p.sources)
-const providers = ['youtube','peertube','wikimedia']
-const counts = Object.fromEntries(providers.map(k=>[k,all.filter(s=>s.provider===k).length]))
-for (const source of all) identify(source)
-function normalize(value) {
-  return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/['’]/g,' ')
-}
-
-function json(req, value, status=200, cache='no-store') {
-  const headers = {
-    'Content-Type':'application/json; charset=utf-8',
-    'X-Content-Type-Options':'nosniff',
-    'Cache-Control': cache,
-    'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'",
-    'Referrer-Policy':'no-referrer'
+const session='__Host-zap', pairing='__Host-zap-device';
+const cookie=(name,value,seconds)=>name+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+seconds;
+const read=(req,name)=>(req.headers.cookie||'').split(/; */).find(c=>c.startsWith(name+'='))?.slice(name.length+1);
+const types={'index.html':'text/html','zap.js':'text/javascript','lecteur.js':'text/javascript','style.css':'text/css','cinema.svg':'image/svg+xml'};
+const policy="default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' https://thumb.wikimedia.org https://upload.wikimedia.org https://archive.org https://*.archive.org; media-src https://upload.wikimedia.org https://archive.org https://*.archive.org";
+const error=(status,code)=>Object.assign(new Error(code),{status,code});
+async function body(req) {
+  if (req.headers['content-type']?.split(';')[0]!=='application/json') throw error(415,'json');
+  let raw='';
+  for await (const part of req) {
+    if (raw.length+part.length>1024) throw error(413,'size');
+    raw+=part;
   }
-  if (status===405) headers.Allow='GET, HEAD'
-  return new Response(req.method==='HEAD'?null:JSON.stringify(value),{status,headers})
+  try {
+    const data=JSON.parse(raw);
+    if(data && typeof data==='object' && !Array.isArray(data)) return data;
+  } catch {}
+  throw error(400,'json');
 }
-
-function catalogue(req,url) {
-  const p = url.searchParams
-  const q = normalize((p.get('q')||'').trim())
-  const format = p.get('format'), provider = p.get('source'), audio = p.get('audio')
-  if (q.length>100 || (format && !works.some(w=>w.format===format)) ||
-      (provider && !providers.includes(provider)) || (audio && audio!=='fr'))
-    return json(req,{error:'Filtre invalide'},400)
-  const items=works.filter(w=>
-    (!q || normalize([w.title,w.note,...w.parts.flatMap(p=>[p.name,...p.sources.map(s=>s.author)])].join(' ')).includes(q)) &&
-    (!format || w.format===format) &&
-    (!provider || w.parts.some(p=>p.sources.some(s=>s.provider===provider))) &&
-    (!audio || w.parts.every(p=>p.sources.some(s=>s.audioAt!=null))))
-  return json(req,{country:'CD',count:items.length,items},200,url.search?'no-store':'public, max-age=120')
-}
-
-export async function route(req,env={},network=fetch,cache=(typeof caches==='undefined'?undefined:caches.default)) {
-  const url = new URL(req.url)
-  const path = url.pathname
-  if (path!=='/api' && !path.startsWith('/api/')) return env.ASSETS.fetch(req)
-  if (req.method!=='GET' && req.method!=='HEAD') return json(req,{error:'Lecture seule'},405)
-  if (path==='/api/health') return json(req,{ok:true,service:'zap',version:2})
-  if (path==='/api/stats') return json(req,{
-    country:'CD',titles:works.length,links:all.length,providers:counts,
-    parts:parts.length, withAlternative:parts.filter(p=>p.sources.length>1).length,
-    newTitles:works.filter(w=>w.nouveau).length, youtubePlayer:'iframe-api',
-    sampledFrench:works.filter(w=>w.parts.every(p=>p.sources.some(s=>s.audioAt!=null))).length,
-    verifiedPlaybackCD:0, youtubeMode:env.YOUTUBE_API_KEY?'youtube-data':'oembed'
-  })
-  if (path==='/api/catalogue') return catalogue(req,url)
-  const match=path.match(/^\/api\/titres\/([a-z0-9-]+)(?:\/parties\/([1-9][0-9]{0,3}))?$/)
-  const item = match && index.get(match[1])
-  if (!item) return json(req,{error:'Ressource inconnue'},404)
-  if (url.search) return json(req,{error:'Aucun paramètre attendu'},400)
-  if (!match[2]) return json(req,item,200,'public, max-age=120')
-  const number = Number(match[2])
-  const part = item.parts[number-1]
-  if (!part) return json(req,{error:'Partie inconnue'},404)
-  if (req.method==='HEAD') return json(req,null)
-  const sources = await Promise.all(part.sources.map(async source=>({
-    ...source,check:await checkSource(source,env,url.origin,network,cache)
-  })))
-  return json(req,{id:item.id,number,name:part.name,country:'CD',sources})
-}
-
-export default {
-  async fetch(req,env) {
-    try { return await route(req,env) }
-    catch { return json(req,{error:'Service temporairement indisponible'},503) }
+export function createZap({origin,database,load,now=Date.now}) {
+  const canonical=new URL(origin);
+  if(canonical.protocol!=='https:' || canonical.origin!==origin) throw Error('Invalid ZAP origin');
+  const assets=new Map(Object.entries(types).map(([file,type])=>['/'+file,{
+    type,bytes:readFileSync(new URL('../'+file,import.meta.url))}]));
+  const access=createAccess({database,now});
+  let library, loading;
+  const getLibrary=async()=>{
+    if(!library) {
+      loading??=load().then(({zapRecords,resolveStreams})=>{
+        const rows=zapRecords();
+        return {resolveStreams,items:listing(rows),byId:new Map(rows.map(x=>[x.id,x.entry]))};
+      }).finally(()=>{loading=null});
+      library=await loading;
+    }
+    return library;
+  };
+  const buckets=new Map(), pendingStreams=new Map();
+  function rate(tag,max) {
+    let slot=buckets.get(tag);
+    if(!slot || slot.end<=now()) {
+      if(buckets.size>2048) for(const [key,s] of buckets) if(s.end<=now())buckets.delete(key);
+      if(buckets.size>2048) throw error(429,'slow');
+      buckets.set(tag,slot={count:0,end:now()+60000});
+    }
+    if (++slot.count>max) throw error(429,'slow');
   }
+  async function route(req,res) {
+    const url=new URL(req.url,origin), path=url.pathname;
+    const method=req.method;
+    const json=(data,status=200)=>{
+      res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});
+      res.end(JSON.stringify(data));
+    };
+    if(req.headers.host!==canonical.host || url.origin!==origin) return json({error:'host'},421);
+    if(path==='/api/health' && method==='GET') return json({service:'zap',version:4});
+    const asset=assets.get(path==='/'?'/index.html':path);
+    if(asset && (method==='GET'||method==='HEAD')) {
+      res.setHeader('Content-Type',asset.type+'; charset=utf-8');
+      res.setHeader('Content-Length',asset.bytes.length);
+      res.end(method==='HEAD'?undefined:asset.bytes);return;
+    }
+    if(!path.startsWith('/api/')) return json({error:'missing'},404);
+    const sid=read(req,session);
+    if(method==='POST') {
+      if(req.headers.origin!==origin) throw error(403,'origin');
+      const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress).split(',').at(-1).trim().slice(0,80);
+      rate('post:'+ip,180);
+      const input=await body(req);
+      if(path==='/api/logout'){
+        access.logout(sid);
+        res.setHeader('Set-Cookie',[cookie(session,'',0),cookie(pairing,'',0)]);
+        return json({ok:true});
+      }
+      if(path==='/api/pair') {
+        rate('pair:'+ip,12);
+        const p=access.pair();
+        if(p.error) throw error(429,p.error);
+        res.setHeader('Set-Cookie',cookie(pairing,p.secret,600));
+        return json({code:p.code,expiresIn:600});
+      }
+      if(path==='/api/link' || path==='/api/claim') {
+        const tv=path==='/api/claim';
+        if(tv && (typeof input.code!=='string'||!/^\d{8}$/.test(input.code)))throw error(400,'code');
+        if(!tv)rate('link:'+ip,24);
+        const result=access.exchange(tv?{code:input.code,proof:read(req,pairing),old:sid}:{token:input.token,old:sid});
+        if(result.pending)return json({pending:true},202);
+        if(result.error)return json({error:result.error},result.error==='limit'?409:403);
+        res.setHeader('Set-Cookie',[cookie(session,result.secret,604800),cookie(pairing,'',0)]);
+        return json({ok:true});
+      }
+      throw error(404,'missing');
+    }
+    if(method!=='GET')throw error(405,'method');
+    const device=access.check(sid);
+    if(!device) throw error(401,'login');
+    if(path==='/api/session')return json({ok:true});
+    if(path==='/api/catalogue') {
+      const {items}=await getLibrary();
+      if(!access.check(sid)) throw error(401,'login');
+      return json({count:items.length,items});
+    }
+    const m=/^\/api\/play\/(\d{1,4})$/.exec(path);
+    if(!m) throw error(404,'missing');
+    rate('watch:'+device.account,40);
+    const {byId,resolveStreams}=await getLibrary(), entry=byId.get(m[1]);
+    if(!entry)throw error(404,'missing');
+    if(!pendingStreams.has(entry)){
+      if(pendingStreams.size>=6)throw error(429,'busy');
+      const work=resolveStreams(entry,AbortSignal.timeout(26000)).finally(()=>pendingStreams.delete(entry));
+      pendingStreams.set(entry,work);
+    }
+    const streams=(await pendingStreams.get(entry)).filter(allowed);
+    if(!access.check(sid))throw error(401,'login');
+    if(!streams.length) throw error(503,'unavailable');
+    return json({streams});
+  }
+  const server=createServer({headersTimeout:10000,requestTimeout:15000,keepAliveTimeout:5000,maxHeaderSize:8192},(req,res)=>{
+    res.setHeader('Cache-Control','private, no-store');
+    res.setHeader('Content-Security-Policy',policy);
+    res.setHeader('Referrer-Policy','no-referrer');
+    res.setHeader('X-Frame-Options','DENY');
+    res.setHeader('X-Content-Type-Options','nosniff');
+    res.setHeader('Strict-Transport-Security','max-age=31536000');
+    res.setHeader('X-Robots-Tag','noindex, nofollow');
+    route(req,res).catch(e=>{
+      if(res.destroyed || res.headersSent) return;
+      res.writeHead(e.status || 503,{'Content-Type':'application/json'});
+      res.end(JSON.stringify({error:e.status ? e.code : 'unavailable'}));
+    });
+  });
+  server.maxConnections=64;
+  server.on('close',()=>access.close());
+  return {server,access};
 }

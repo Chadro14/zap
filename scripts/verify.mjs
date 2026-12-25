@@ -1,25 +1,15 @@
-// Contrôle facultatif des trois services, sans requête de fichier multimédia.
-import {inspect} from '../worker/providers.mjs'
-import '../catalogue.js'
-
-const jobs = globalThis.zapCatalogue.flatMap(work=>work.parts.flatMap((part,i)=>
-  part.sources.map(source=>({id:work.id,number:i+1,source}))))
-const stats = {}
-let problems = 0
-async function run(){
-  while(jobs.length){
-    const {id,number,source} = jobs.shift()
-    let status
-    try { status=(await inspect(source,process.env.YOUTUBE_API_KEY)).status }
-    catch { status='unknown' }
-    const k = source.provider+' / '+status
-    stats[k]=(stats[k]||0)+1
-    if(status!=='metadata'){
-      console.log(id,number,source.provider,status)
-      problems++
-    }
-  }
-}
-await Promise.all(Array.from({length:3},run))
-console.table(stats)
-if(problems)process.exitCode=2
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+const {zapRecords}=await import(pathToFileURL(resolve(process.argv[2]||'../SAYURI-v2','src/zap-catalogue.mjs')));
+import {listing,allowed} from '../worker/providers.mjs';
+import assert from 'node:assert/strict';
+const rows=zapRecords(),items=listing(rows);
+assert.equal(items.length,293);
+items.forEach((r,i)=>{
+  assert.equal(+r.id,i+1);
+  assert.ok(r.title && r.credit && !('entry' in r));
+  assert.ok(/^https:\/\/(thumb.wikimedia.org|archive.org)\//.test(r.poster));
+  const e=rows[i].entry;
+  assert.ok(e.archive || e.file && e.sources.length || e.url && allowed(e.url));
+});
+console.log('ZAP V4',items.length,'titres,',items.filter(x=>x.animation).length,'animations,',items.filter(x=>x.episode).length,'épisodes');

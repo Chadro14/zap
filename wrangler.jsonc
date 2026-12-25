@@ -1,14 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "zap-rdc",
-  "main": "worker/index.mjs",
+  "main": "cloudflare/worker.js",
   "compatibility_date": "2026-06-01",
   "workers_dev": true,
-  "build": { "command": "node scripts/build.mjs" },
-  "assets": {
-    "directory": "./dist/public",
-    "binding": "ASSETS",
-    "run_worker_first": ["/api", "/api/*"]
-  },
   "observability": { "enabled": false }
 }

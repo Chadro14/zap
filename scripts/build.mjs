@@ -1,18 +1,8 @@
-import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
-import { join } from 'node:path'
-const root = fileURLToPath(new URL('../', import.meta.url))
-const out = join(root, 'dist/public')
-await rm(out, { force: true, recursive: true })
-await mkdir(out, { recursive: true })
-// Liste fermée. Aucun fichier de configuration, journal, secret ou média.
-for (const file of ['index.html', 'style.css', 'zap.js', 'lecteur.js', 'catalogue.js']) {
-  await copyFile(join(root, file), join(out, file))
+import {mkdir,readFile,writeFile,rm} from 'node:fs/promises';
+const root=new URL('../',import.meta.url);
+const dir=new URL('dist/zap/',root);
+await rm(dir,{recursive:true,force:true});
+await mkdir(new URL('worker/',dir),{recursive:true});
+for (const name of ['index.html','style.css','cinema.svg','lecteur.js','zap.js','worker/index.mjs','worker/access.mjs','worker/providers.mjs']){
+  await writeFile(new URL(name,dir),await readFile(new URL(name,root)));
 }
-await writeFile(join(out, '_headers'), `/*
-  X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
-  X-Frame-Options: DENY
-  Cache-Control: public, max-age=0, must-revalidate
-`)
