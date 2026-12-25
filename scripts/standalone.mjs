@@ -1,47 +1,38 @@
-// Version autonome pour l’éditeur en ligne de Cloudflare, sans liaison Git ou ASSETS.
-// Réutilise le même catalogue, les mêmes sources et le même routeur que Wrangler.
-import { readFile, writeFile, mkdir } from 'node:fs/promises'
-const root = new URL('../',import.meta.url)
-const read = path => readFile(new URL(path,root),'utf8')
-await import('../catalogue.js')
-const providers = (await read('worker/providers.mjs')).replace(/^export /gm,'')
-const routes = (await read('worker/index.mjs')).replace(/^import .+$/gm,'')
-  .replace('export async function route','async function route')
-  .replace('export default {','const application = {')
-const out = [
-  '// Zap RDC | Fichier généré par npm run standalone. Modifier les sources puis reconstruire.',
-  'globalThis.zapCatalogue = '+JSON.stringify(globalThis.zapCatalogue)+';',
-  providers,
-  routes,
-  'const files = new Map([',
-  ...await Promise.all([['/','index.html','text/html'],['/zap.js','zap.js','text/javascript'],['/lecteur.js','lecteur.js','text/javascript'],['/style.css','style.css','text/css']]
-    .map(async ([path,file,mime])=>'  '+JSON.stringify([path,[mime,await read(file)]])+',')),
-  '  ["/catalogue.js",["text/javascript","globalThis.zapCatalogue = "+JSON.stringify(globalThis.zapCatalogue)+";"]]',
-  '])',
+// Génération autonome du Worker : métadonnées seules, aucun ancien catalogue exposé.
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+const root=new URL('../',import.meta.url);
+const read=path=>readFile(new URL(path,root),'utf8');
+const rawBundle=JSON.parse(await read('catalogue-manifest.json'));
+const strip=source=>source.replace(/^import .*$/gm,'').replace(/^export \{ ZapAuth \};?$/gm,'').replace(/^export (?=(?:async )?function|class)/gm,'');
+const manifest=strip(await read('worker/manifest.mjs'));
+const auth=strip(await read('worker/auth.mjs'));
+const playback=strip(await read('worker/playback.mjs'));
+const routes=strip(await read('worker/index.mjs')).replace('export default {','const application = {');
+const paths=[['/','index.html','text/html'],['/style.css','style.css','text/css'],['/navigation.js','navigation.js','text/javascript'],['/zap.js','zap.js','text/javascript']];
+const assets=await Promise.all(paths.map(async ([path,file,mime])=>[path,[mime,await read(file)]]));
+const out=[
+  '// ZAP x SAYURI | Généré par npm run standalone; ne pas modifier à la main.',
+  'const rawBundle='+JSON.stringify(rawBundle)+';',
+  manifest,auth,playback,routes,
+  'const staticFiles = new Map('+JSON.stringify(assets)+');',
   `const ASSETS = {
   fetch(req) {
-    const path = new URL(req.url).pathname
-    if (req.method !== 'GET' && req.method !== 'HEAD')
-      return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}})
-    if (path === '/index.html') return Response.redirect(new URL('/',req.url).href,301)
-    const file = files.get(path)
-    if (!file) return new Response(null,{status:404})
+    const path=new URL(req.url).pathname;
+    if(req.method!=='GET'&&req.method!=='HEAD')return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}});
+    if(path==='/index.html')return Response.redirect(new URL('/',req.url).href,301);
+    const file=staticFiles.get(path);
+    if(!file)return new Response(null,{status:404});
     return new Response(req.method==='HEAD'?null:file[1],{headers:{
       'Content-Type':file[0]+'; charset=utf-8',
       'Cache-Control':'public, max-age=0, must-revalidate',
-      'Referrer-Policy':'strict-origin-when-cross-origin',
+      'Referrer-Policy':'no-referrer',
       'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
-      'X-Content-Type-Options':'nosniff',
-      'X-Frame-Options':'DENY'
-    }})
+      'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY'
+    }});
   }
-}
-export default {
-  fetch(request, env) {
-    return application.fetch(request,{ASSETS,YOUTUBE_API_KEY:env.YOUTUBE_API_KEY})
-  }
-}
-// Fin du Worker Zap RDC`
-]
-await mkdir(new URL('cloudflare/',root),{recursive:true})
-await writeFile(new URL('cloudflare/worker.js',root),out.join('\n')+'\n')
+};
+export { ZapAuth };
+export default { fetch(request,env={}) { return application.fetch(request,{ ...env, ASSETS }); } };`
+];
+await mkdir(new URL('cloudflare/',root),{recursive:true});
+await writeFile(new URL('cloudflare/worker.js',root),out.join('\n')+'\n');

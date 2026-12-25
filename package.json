@@ -3,15 +3,20 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.19.0" },
+  "engines": {
+    "node": ">=22.19.0"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "standalone": "node scripts/standalone.mjs",
     "dev": "wrangler dev --local",
     "test": "node --test tests.mjs test/*.test.mjs",
     "verify": "node scripts/verify.mjs",
-    "check": "npm test && wrangler deploy --dry-run",
-    "deploy": "wrangler deploy"
+    "check": "npm run standalone && npm test && wrangler deploy --dry-run",
+    "deploy": "wrangler deploy",
+    "sync-manifest": "node scripts/import-sayuri-manifest.mjs"
   },
-  "devDependencies": { "wrangler": "4.176.0" }
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  }
 }

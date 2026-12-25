@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0b0e11">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; img-src 'self' https://i.ytimg.com https://media.fsfe.org https://horscine.org https://sharealike.dailleurs.net https://indymotion.fr https://videos.cemea.org data:; frame-src https://aperi.tube https://www.youtube.com https://media.fsfe.org https://videos.domainepublic.net https://videos.cemea.org https://indymotion.fr https://tube.aquilenet.fr; media-src https://upload.wikimedia.org; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data:; media-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Zap · Cinéma et séries en français</title>
 <link href="style.css" rel="stylesheet">
 
-<script defer src="lecteur.js"></script>
+<script defer src="navigation.js"></script>
 <script defer src="zap.js"></script>
 </head>
 <body>
@@ -35,14 +35,15 @@
 </nav>
 <div class="spacer"></div>
 <button id="searchButton" class="round" aria-label="Rechercher"><svg class="icon"><use href="#i-find"/></svg></button>
+<button id="access" class="secondary" aria-label="Connexion de cet appareil">Connexion TV / PC</button>
 <button id="region"><svg class="icon"><use href="#i-map"/></svg>RDC</button>
 </header>
 <main>
-<div id="searchBar" hidden><label for="query">Chercher dans le catalogue</label><input id="query" type="search" autocomplete="off" placeholder="Un film, une série, un réalisateur…"><button class="round" id="clear" aria-label="Quitter la recherche"><svg class="icon"><use href="#i-x"/></svg></button></div>
+<div id="searchBar" hidden><label for="query">Chercher dans le catalogue</label><input id="query" type="search" autocomplete="off" placeholder="Un numéro, un film, une série…"><button class="round" id="clear" aria-label="Quitter la recherche"><svg class="icon"><use href="#i-x"/></svg></button></div>
 <section id="feature" aria-label="À la une"></section>
 <div id="catalog"></div>
 </main>
-<footer><span>Zap &nbsp;·&nbsp; <span id="connection" role="status">Connexion…</span> &nbsp;·&nbsp; RDC</span><button id="about">Sources et essais de lecture</button></footer>
+<footer><span>Zap &nbsp;·&nbsp; <span id="connection" role="status">Connexion…</span> &nbsp;·&nbsp; RDC</span><button id="about">Catalogue et disponibilité</button></footer>
 <dialog id="modal" aria-labelledby="title"><div class="heading"><h2 id="title"></h2><button id="close" class="round" aria-label="Fermer"><svg class="icon"><use href="#i-x"/></svg></button></div><div id="content"></div></dialog>
 <div id="message" role="status"></div>
 </body></html>
