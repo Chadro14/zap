@@ -49,15 +49,15 @@ function player(api,disconnected){
   $('play').onclick=toggle;$('full').onclick=full;
   video.onplay=()=>{$('play').textContent='Pause'};
   video.onpause=()=>{$('play').textContent='Lire'};
-  function handle(e){
+  function handle(e,key){
     const onScreen=document.activeElement===video||document.activeElement===$('play')||document.fullscreenElement===video;
-    if(e.key==='MediaPlayPause'||e.keyCode===10252||(onScreen&&(e.key===' '||e.key==='Enter')))toggle();
-    else if(e.keyCode===415||e.key==='MediaPlay')start();
-    else if(e.keyCode===19||e.key==='MediaPause')video.pause();
-    else if(e.keyCode===413||e.key==='MediaStop')close();
-    else if([412,417].includes(e.keyCode)||(onScreen&&['ArrowLeft','ArrowRight'].includes(e.key))){
+    if(key==='MediaPlayPause'||e.keyCode===10252||(onScreen&&(key===' '||key==='Enter')))toggle();
+    else if(e.keyCode===415||key==='MediaPlay')start();
+    else if(e.keyCode===19||key==='MediaPause')video.pause();
+    else if(e.keyCode===413||key==='MediaStop')close();
+    else if([412,417].includes(e.keyCode)||(onScreen&&['ArrowLeft','ArrowRight'].includes(key))){
       if(Number.isFinite(video.duration))video.currentTime=Math.max(0,Math.min(video.duration,
-        video.currentTime+(e.keyCode===412||e.key==='ArrowLeft'?-10:10)));
+        video.currentTime+(e.keyCode===412||key==='ArrowLeft'?-10:10)));
     }else return false;
     return true;
   }

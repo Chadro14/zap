@@ -77,6 +77,7 @@ function createExplorer(api,lost,play){
         name.append(node('small','',[row.minutes?row.minutes+' min':'',row.premium?'Premium sur Crunchyroll':'',row.version?'':'Fiche uniquement'].filter(Boolean).join(' · ')));
         line.append(name);
         if(row.version)line.append(button('Lire · '+row.version,e=>play({...row,kind:'episode',title:title+' · '+row.title},e.currentTarget),'main'));
+        else line.tabIndex=-1;
         box.append(line);
       }
     }catch(e){

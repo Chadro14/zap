@@ -222,3 +222,5 @@ button:focus:not(:focus-visible){outline:none}
 @supports not (aspect-ratio:2/3){
  .tileArt,.omegaPoster,.omegaPlaceholder{height:260px}
 }
+.omegaRow:focus{outline:3px solid var(--lime);outline-offset:1px;background:#192329}
+.omegaRow{scroll-margin:12vh;padding-inline:10px}

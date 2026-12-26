@@ -123,7 +123,7 @@ async function shelf(kind,box){
   const head=element('div','heading');
   const all=element('button','quiet','Explorer →');all.onclick=()=>go(kind);
   head.append(title,all);
-  const track=element('div','strip');box.replaceChildren(head,track);
+  const track=element('div','strip');box.textContent='';box.append(head,track);
   track.append(element('p','omegaHelp','Chargement…'));
   try{
     const {items,stored}=await api('trends',null,{kind});
@@ -150,13 +150,13 @@ async function shelf(kind,box){
     }
   }catch{
     const retry=element('button','quiet','Réessayer');
-    retry.onclick=()=>shelf(kind,box);track.replaceChildren(retry);
+    retry.onclick=()=>shelf(kind,box);track.textContent='';track.append(retry);
   }
 }
 for(const b of $('jump').children){
   const kind=b.dataset.k;
   const box=element('section','shelf');$('sections').append(box);
-  b.onclick=()=>{box.scrollIntoView({block:'start'});box.querySelector('button')?.focus({preventScroll:true})};
+  b.onclick=()=>{box.scrollIntoView({block:'start'});const first=box.querySelector('button');if(first)first.focus({preventScroll:true})};
   shelf(kind,box);
 }
 
@@ -175,7 +175,9 @@ window.addEventListener('pageshow',check);
 document.addEventListener('keydown',e=>{
   const modal=!$('viewer').hidden,current=document.activeElement;
   const editing=current.tagName==='INPUT';
-  if(e.key==='Escape'||e.keyCode===10009||e.keyCode===461||(e.key==='Backspace'&&!editing)){
+  const legacy={13:'Enter',27:'Escape',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown'};
+  const key=!e.key||e.key==='Unidentified'?legacy[e.keyCode]:e.key;
+  if(key==='Escape'||e.keyCode===10009||e.keyCode===461||(key==='Backspace'&&!editing)){
     e.preventDefault();
     if(modal)viewer.close();
     else if(!$('pending').hidden)$('cancel').click();
@@ -184,17 +186,34 @@ document.addEventListener('keydown',e=>{
     else home();
     return;
   }
-  if(modal&&viewer.handle(e)){e.preventDefault();return}
-  if(e.key==='Enter'&&current===$('search')){e.preventDefault();explorer.submit();return}
-  if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.key))return;
-  if(e.key==='Tab'&&!modal)return;
-  const horizontal=e.key==='ArrowLeft'||e.key==='ArrowRight';
-  if(horizontal&&(editing))return;
+  if(modal&&viewer.handle(e,key)){e.preventDefault();return}
+  if(key==='Enter'&&current===$('search')){e.preventDefault();explorer.submit();return}
+  if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(key))return;
+  if(key==='Tab'&&!modal)return;
+  const horizontal=key==='ArrowLeft'||key==='ArrowRight';
+  if(horizontal&&editing)return;
+  if(!horizontal&&!modal&&key!=='Tab'){
+    const rows=$('omegaEpisodes');
+    const row=current.closest('.omegaRow');
+    const fromSeason=current.parentNode===$('omegaSeasons');
+    const focusLine=line=>{(line.querySelector('button')||line).focus()};
+    if(key==='ArrowDown'&&fromSeason&&rows.firstElementChild){
+      e.preventDefault();focusLine(rows.firstElementChild);return;
+    }
+    if(row){
+      const nextRow=key==='ArrowDown'?row.nextElementSibling:row.previousElementSibling;
+      if(nextRow){e.preventDefault();focusLine(nextRow);return}
+      if(key==='ArrowUp'){
+        const active=$('omegaSeasons').querySelector('[aria-pressed=true]');
+        if(active){e.preventDefault();active.focus();return}
+      }
+    }
+  }
   const buttons=Array.from((modal?$('viewer'):document).querySelectorAll('button:not(:disabled),input,a[href]')).filter(b=>b.offsetWidth);
   if(!buttons.length)return;
   e.preventDefault();
-  if(e.key==='Tab'){buttons[(buttons.indexOf(current)+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();return}
-  const dir=['ArrowUp','ArrowLeft'].includes(e.key)?-1:1;
+  if(key==='Tab'){buttons[(buttons.indexOf(current)+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();return}
+  const dir=['ArrowUp','ArrowLeft'].includes(key)?-1:1;
   const center=b=>{const r=b.getBoundingClientRect();return horizontal?[r.x+r.width/2,r.y+r.height/2]:[r.y+r.height/2,r.x+r.width/2]};
   const [x,y]=center(current);
   let next,score=Infinity;
