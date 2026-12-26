@@ -1,16 +1,21 @@
-# Sources de ZAP
+# Catalogue et lecture
 
-La [passerelle OmegaTech](https://api.omegatech.app/docs) fournit les fiches de ZAP. Le serveur utilise quatre routes.
+Les trois rangées publiques présentent des tendances. Le fichier `trends.json` conserve une sélection de secours en cas de panne. Pour la renouveler manuellement, lancer `npm run trends` et contrôler les changements. Les résultats en ligne peuvent varier selon la date.
 
-| Route OmegaTech | Usage |
+| Source | Rôle |
 | --- | --- |
-| `/api/movie/TMDB` | Tendances, films et séries |
-| `/api/Anime/Anitrenz` | Classement des animes |
-| `/api/Anime/Crunchyroll` | Saisons, épisodes et statut Premium |
-| `/api/movie/archive-detail` | Contrôle du fichier MP4 avec le catalogue de référence de Sayuri |
+| [OmegaTech](https://api.omegatech.app/docs) et TMDB | Recherche paginée de films et séries, fiches, affiches, genres et durées |
+| [TMDB](https://developer.themoviedb.org/docs/faq) en accès direct facultatif | Titres et descriptions en français si un accès approprié est configuré |
+| MyAnimeList via OmegaTech | Affiches, synopsis et nombre d’épisodes |
+| Crunchyroll via OmegaTech | Saisons, titres des épisodes et mention Premium |
+| AniTrendz via OmegaTech | Classement des animes |
 
-Les pages publiques proposent trois classements fixes. Les classements sont gardés en mémoire cinq minutes. Une version de secours, limitée aux titres et métadonnées, assure l’affichage en cas de panne. Les affiches proviennent de TMDB et des serveurs d’images utilisés par AniTrendz. Les données de recherche sont envoyées uniquement après validation dans l’espace connecté. Aucun cookie, numéro WhatsApp ou code d’accès n’est envoyé à OmegaTech.
+Le fournisseur peut mêler séries et films dans une même page. ZAP filtre chaque page par type. Le total renvoyé par la passerelle ne donne pas la taille du catalogue. Les résultats des animes sont regroupés par titre pour enrichir la présentation, jamais pour attribuer des droits. Les informations des services tiers ne garantissent ni la langue de l’audio, ni la diffusion, ni la disponibilité en RDC. Les lecteurs intégrés fournis dans les réponses sont ignorés.
 
-ZAP ne reprend pas les lecteurs tiers fournis dans les réponses. La sélection de Sayuri ne figure plus dans l’interface. Elle reste un registre de vérification des éditions d’archive. La lecture requiert la confirmation d’OmegaTech et la validation de la source par Sayuri. Les fichiers compatibles proviennent d’Internet Archive.
+## Éditions admissibles
 
-Les crédits et le logo TMDB figurent au bas de l’interface. Les [conditions de TMDB](https://developer.themoviedb.org/docs/faq) distinguent l’usage commercial. Les conditions et droits de chaque source restent à vérifier pour l’utilisation envisagée.
+L’inventaire initial de `worker/editions.mjs` est vide. Chaque entrée nécessite une référence exacte de film ou d’épisode, un fichier complet dont la redistribution publique est autorisée, une licence, une preuve documentée, les crédits, la langue, une date limite et un test réel depuis la RDC. Les fichiers privés, les liens temporaires, les fichiers nécessitant un abonnement externe et les droits exclusivement territoriaux ne conviennent pas à ce lecteur direct.
+
+L’audit humain doit contrôler le contenu complet et son audio, la licence et son périmètre, le territoire, la durée de validité et la lecture sur les appareils cibles. Consigner la vérification dans un dossier privé. Ne jamais y substituer une simple requête HTTP. Le manifeste versionné ne contient que des références non confidentielles. Pour chaque lecture, ZAP exige un test de moins de 24 heures et revalide le type MIME, le poids, l’identifiant de version HTTP et la prise en charge des requêtes par plages. Un échec bloque la lecture.
+
+Les essais automatisés utilisent des données fictives et ne contribuent pas au nombre réel de vidéos vérifiées.

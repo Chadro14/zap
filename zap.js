@@ -1,72 +1,122 @@
 'use strict';
 (function(){
 const $=id=>document.getElementById(id);
-function burnFragment(){
-  const t=new URLSearchParams(location.hash.slice(1)).get('t');
-  if(location.hash)history.replaceState(null,'','/');
-  return t;
-}
-let logged=false,pairID=0,expires=0,clock,poll,sessionTimer,afterLogin=null,featured=null;
-const saved=new Set();
-const viewer=player(api,lost,()=>{},saved);
-const explorer=createExplorer(api,lost,(row,button)=>viewer.open(row,button));
 const titles={movie:'Films du moment',tv:'Séries à découvrir',anime:'Animes de la semaine'};
-const visual=(row)=>row.poster||row.backdrop;
-const parts=['movie','tv','anime'];
-function say(s){$('status').textContent=s}
+const visual=row=>row.poster||row.backdrop;
+const viewer=player(api,lost);
+const explorer=createExplorer(api,lost,(row,button)=>viewer.open(row,button));
+let user=null,featured=null,afterLogin=null,lastView=null,register=false,clock,screenCode='',busy=false;
+if(location.hash||location.search)history.replaceState(null,'','/');
+function say(text){$('status').textContent=text}
 function element(tag,cls,text=''){const n=document.createElement(tag);n.className=cls;n.textContent=text;return n}
-async function api(path,data){
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),31000);
-  try {
-    const options={cache:'no-store',credentials:'same-origin',signal:controller.signal};
-    if(data){options.method='POST';options.headers={'Content-Type':'application/json'};options.body=JSON.stringify(data)}
-    const res=await fetch('/api'+path,options);
-    const result=await res.json();
-    if(!res.ok){const err=new Error(result.error);err.status=res.status;throw err}
-    return result;
-  }finally{clearTimeout(timer)}
+async function api(op,data,params={}){
+  const options={cache:'no-store',credentials:'same-origin'};
+  if(data){options.method='POST';options.headers={'Content-Type':'application/json'};options.body=JSON.stringify(data)}
+  const url='/api/zap?'+new URLSearchParams({op,...params});
+  const res=await fetch(url,options);
+  const result=await res.json();
+  if(!res.ok){const err=new Error(result.error);err.status=res.status;throw err}
+  return result;
 }
 function cancel(){
-  ++pairID;clearInterval(clock);clearTimeout(poll);
-  $('code').textContent='';$('pending').hidden=true;$('login').hidden=false;$('pair').disabled=false;
+  clearInterval(clock);screenCode='';$('code').textContent='';$('pending').hidden=true;
+  $('login').hidden=!!user;$('profile').hidden=!user;
 }
-
+function labelsForUser(){
+  $('moreInfo').hidden=!!user;$('switch').textContent=user?'Explorer':'Connexion';
+}
 function mode(screen){
-  cancel();
+  cancel();say('');$('password').value='';$('tvCode').value='';$('reset').hidden=true;
   if(!$('viewer').hidden)viewer.close();
   explorer.leave();
   for(const id of ['gate','home','library'])$(id).hidden=screen!==id;
   $('tools').hidden=screen!=='library';$('jump').hidden=screen!=='home';
-  $('switch').hidden=screen!=='home';$('moreInfo').hidden=logged;
-  $('switch').textContent=logged?'Explorer':'Accès Sayuri';
-  window.scrollTo(0,0);
+  $('switch').hidden=screen!=='home';labelsForUser();window.scrollTo(0,0);
+}
+function toggle(value){
+  register=value;
+  $('greeting').textContent=user?user.name:value?'Créer un compte':'Connexion';
+  $('password').autocomplete=value?'new-password':'current-password';
+  $('submit').textContent=value?'Créer mon compte':'Se connecter';
+  $('signup').textContent=value?'J’ai déjà un compte':'Créer un compte';
+  $('rules').hidden=!value;$('reset').hidden=true;
 }
 function gate(msg=''){
-  mode('gate');say(msg);$('pair').focus({preventScroll:true});
+  mode('gate');toggle(false);say(msg);
+  $('gateBack').textContent=user?'← Retour':'← Catalogue';
+  $(user?'tvCode':'name').focus({preventScroll:true});
 }
 function lost(){
-  logged=false;clearInterval(sessionTimer);saved.clear();afterLogin=null;
-  gate('Accès expiré. Demande un nouveau lien à Sayuri.');
+  user=null;afterLogin=null;lastView=null;gate('Session expirée. Connecte-toi à nouveau.');
 }
 function go(kind='movie',item=null){
-  if(!logged){afterLogin={kind,item};gate();return}
-  mode('library');
-  const query=item?.kind==='anime'?item.title.replace(/ S[0-9]+( P[0-9]+)?$/,''):'';
+  if(!user){afterLogin={kind,item};gate();return}
+  lastView={kind,item};mode('library');
+  const query=item&&item.kind==='anime'?item.title.replace(/ S[0-9]+( P[0-9]+)?$/,''):'';
   explorer.start(kind,query,item);
 }
-function home(){
-  afterLogin=null;history.replaceState(null,'','/');mode('home');
+function home(){afterLogin=null;lastView=null;mode('home')}
+function problem(e){
+  return ({
+    login:'Pseudo ou mot de passe incorrect.',
+    storage:'Connexion indisponible. Le stockage privé ne répond pas.',
+    devices:'Deux écrans sont déjà connectés. Déconnecte un écran pour continuer.',
+    credentials:'Vérifie le pseudo et la longueur du mot de passe.',
+    taken:'Ce pseudo est déjà utilisé.',
+    slow:'Trop de demandes. Réessaie un peu plus tard.',
+    pairing:'Code non validé, expiré ou déjà utilisé. Vérifie le code sur ton téléphone.'
+  })[e.message]||'Connexion interrompue. Réessaie.';
+}
+async function run(op,data,done){
+  if(busy)return;
+  busy=true;say('Vérification…');
+  try{
+    const result=await api(op,data);
+    say('');done(result);
+  }catch(e){
+    if(op==='login'&&e.message==='devices')$('reset').hidden=false;
+    if(e.status===401&&user)lost();else say(problem(e));
+  }finally{busy=false}
+}
+function welcome(result){
+  user=result.user;const target=afterLogin;afterLogin=null;
+  go(target&&target.kind||'movie',target&&target.item);
 }
 $('switch').onclick=()=>go();
-$('gateBack').onclick=home;$('brand').onclick=home;
+$('gateBack').onclick=()=>user&&lastView?go(lastView.kind,lastView.item):home();
+$('brand').onclick=home;
+$('account').onclick=()=>gate();
 $('moreInfo').onclick=()=>go();
 $('feature').onclick=()=>go('movie',featured);
 $('search').maxLength=96;
-$('search').oninput=()=>explorer.input();
-$('exit').onclick=async()=>{
-  try{await api('/logout',{});logged=false;clearInterval(sessionTimer);saved.clear();home()}
-  catch{$('exit').textContent='Réessayer'}
+$('search').onsearch=()=>{if(!$('search').value)explorer.submit()};
+$('signup').onclick=()=>{toggle(!register);say('');$('name').focus()};
+function sign(reset){
+  run(register?'register':'login',{name:$('name').value.trim(),pass:$('password').value,reset},welcome);
+}
+$('form').onsubmit=e=>{e.preventDefault();sign(false)};
+$('reset').onclick=()=>sign(true);
+$('pair').onclick=()=>run('pair',{},result=>{
+  screenCode=result.code;$('login').hidden=true;$('pending').hidden=false;
+  $('code').textContent=screenCode.slice(0,4)+' '+screenCode.slice(4);
+  $('claim').disabled=false;$('claim').focus();
+  const start=Date.now();
+  function tick(){
+    const seconds=Math.max(0,300-Math.floor((Date.now()-start)/1000));
+    $('clock').textContent=seconds?'Expire dans '+Math.floor(seconds/60)+' min '+seconds%60+' s':'Ce code a expiré.';
+    if(seconds===0){$('claim').disabled=true;clearInterval(clock)}
+  }
+  clock=setInterval(tick,1000);tick();
+});
+$('cancel').onclick=()=>{cancel();say('');$('pair').focus()};
+$('approval').onsubmit=e=>{
+  e.preventDefault();
+  run('approve',{code:$('tvCode').value},()=>{$('tvCode').value='';say('Code validé. Termine la connexion sur ta TV.')});
 };
+$('claim').onclick=()=>run('claim',{code:screenCode},welcome);
+function logout(all){run('logout',{all},()=>{user=null;$('name').value='';home()})}
+$('exit').onclick=()=>logout(false);
+$('exitAll').onclick=()=>logout(true);
 const labels={movie:'Film',tv:'Série',anime:'Anime'};
 async function shelf(kind,box){
   const title=element('h2','',titles[kind]);
@@ -76,15 +126,16 @@ async function shelf(kind,box){
   const track=element('div','strip');box.replaceChildren(head,track);
   track.append(element('p','omegaHelp','Chargement…'));
   try{
-    const {items,stored}=await api('/trends?kind='+kind);
+    const {items,stored}=await api('trends',null,{kind});
     if(stored)$('notice').textContent='Dernière sélection Omega disponible';
     track.textContent='';
     if(kind==='movie'){
       featured=items.find(x=>x.backdrop)||items[0];
       const art=$('artwork');art.onerror=()=>art.hidden=true;
       if(visual(featured))art.src=featured.backdrop||featured.poster;
+      $('synopsis').textContent=featured.overview||'Explore les tendances et retrouve les fiches de tes films, séries et animes.';
       $('spotTitle').textContent=featured.title;
-      $('spotMeta').textContent=['À la une',featured.year,'Film'].filter(Boolean).join('  ·  ');
+      $('spotMeta').textContent=['À la une',featured.year,'Fiche film'].filter(Boolean).join('  ·  ');
       $('feature').textContent='Voir la fiche';
     }
     for(const item of items){
@@ -108,67 +159,37 @@ for(const b of $('jump').children){
   b.onclick=()=>{box.scrollIntoView({block:'start'});box.querySelector('button')?.focus({preventScroll:true})};
   shelf(kind,box);
 }
+
 async function check(){
-  if(!logged)return;
-  try{await api('/session')}catch(e){if(e.status===401 && logged)lost()}
+  const before=user;
+  try{
+    const result=await api('session');
+    if(before!==user)return;
+    if(user&&!result.user)return lost();
+    user=result.user;labelsForUser();
+    if(user&&!$('gate').hidden&&!$('login').hidden)welcome(result);
+  }catch{}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 window.addEventListener('pageshow',check);
-async function open(){
-  await api('/session');logged=true;const choice=afterLogin;afterLogin=null;
-  clearInterval(sessionTimer);sessionTimer=setInterval(check,30000);
-  go(choice?.kind,choice?.item);
-}
-function problem(e){
-  if(e.message==='limit')return 'Deux écrans déjà connectés. Déconnecte un appareil ou envoie .zap reset puis demande un nouveau lien.';
-  if(e.status===429)return 'Trop de tentatives. Réessaie dans une minute.';
-  if(e.status===403)return 'Code ou lien expiré, déjà utilisé ou invalide. Demande un nouvel accès.';
-  if(e.status===401)return 'Aucune session active. Si tu viens de valider ton écran, autorise les cookies sur cet appareil.';
-  return 'Connexion momentanément indisponible. Réessaie.';
-}
-$('cancel').onclick=()=>{cancel();say('');$('pair').focus()};
-$('pair').onclick=async()=>{
-  const id=++pairID;$('pair').disabled=true;say('Préparation du code…');
-  try{
-    const {code,expiresIn}=await api('/pair',{});
-    if(id!==pairID)return;
-    expires=Date.now()+expiresIn*1000;
-    $('login').hidden=true;$('pending').hidden=false;
-    $('code').textContent='.zap '+code.slice(0,4)+' '+code.slice(4);say('');$('cancel').focus();
-    function tick(){
-      const t=Math.ceil((expires-Date.now())/1000);
-      if(t<=0){gate('Code expiré. Affiche un nouveau code.');return}
-      $('clock').textContent='En attente de validation · '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
-    }
-    tick();clock=setInterval(tick,1000);
-    async function claim(){
-      if(id!==pairID)return;
-      try{
-        const res=await api('/claim',{code});
-        if(id!==pairID)return;
-        if(res.ok){await open();return}
-      }catch(e){if(e.status && id===pairID){gate(problem(e));return}}
-      if(id===pairID)poll=setTimeout(claim,4500);
-    }
-    poll=setTimeout(claim,3500);
-  }catch(e){gate(problem(e))}
-};
 document.addEventListener('keydown',e=>{
-  const modal=!$('viewer').hidden;
-  const current=document.activeElement;
-  if((e.key==='Escape'||e.keyCode===10009||e.keyCode===461||(e.key==='Backspace'&&current!==$('search')))){
+  const modal=!$('viewer').hidden,current=document.activeElement;
+  const editing=current.tagName==='INPUT';
+  if(e.key==='Escape'||e.keyCode===10009||e.keyCode===461||(e.key==='Backspace'&&!editing)){
     e.preventDefault();
     if(modal)viewer.close();
-    else if(explorer.active()&&!$('omegaDetail').hidden)explorer.back();
+    else if(!$('pending').hidden)$('cancel').click();
+    else if(!$('gate').hidden)$('gateBack').click();
+    else if(!$('library').hidden&&!$('omegaDetail').hidden)explorer.back();
     else home();
     return;
   }
-  if(current===$('screen'))return;
+  if(modal&&viewer.handle(e)){e.preventDefault();return}
   if(e.key==='Enter'&&current===$('search')){e.preventDefault();explorer.submit();return}
   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.key))return;
   if(e.key==='Tab'&&!modal)return;
   const horizontal=e.key==='ArrowLeft'||e.key==='ArrowRight';
-  if(horizontal&&(current===$('search')))return;
+  if(horizontal&&(editing))return;
   const buttons=Array.from((modal?$('viewer'):document).querySelectorAll('button:not(:disabled),input,a[href]')).filter(b=>b.offsetWidth);
   if(!buttons.length)return;
   e.preventDefault();
@@ -183,22 +204,6 @@ document.addEventListener('keydown',e=>{
     const value=dist+off*2.5;
     if(value<score){score=value;next=b}
   }
-  if(next)next.focus();
+  if(next)next.focus();else if(!buttons.includes(current))buttons[0].focus();
 });
-async function signIn(){
-  const token=burnFragment(),view=new URLSearchParams(location.search).get('vue');
-  const direct=!!token||['sayuri','explorer'].includes(view);
-  if(direct)mode('gate');
-  try{
-    if(token)await api('/link',{token});
-    if(direct)await open();else{
-      await api('/session');logged=true;
-      if(!$('home').hidden){$('switch').textContent='Explorer';$('moreInfo').hidden=true}
-      clearInterval(sessionTimer);sessionTimer=setInterval(check,30000);
-    }
-  }catch(e){
-    if(direct)gate(e.status===401?'':problem(e));
-  }
-}
-window.addEventListener('hashchange',signIn);signIn();
 })();

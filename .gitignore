@@ -7,3 +7,7 @@ dist/
 .zap-data/
 heiwastream.key
 heiwastream.json
+
+.vercel/
+public/
+*.local

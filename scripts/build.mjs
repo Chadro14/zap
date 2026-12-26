@@ -1,8 +1,11 @@
-import {mkdir,readFile,writeFile,rm} from 'node:fs/promises';
+import {mkdir,copyFile,rm} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
 const root=new URL('../',import.meta.url);
-const dir=new URL('dist/zap/',root);
-await rm(dir,{recursive:true,force:true});
-await mkdir(new URL('worker/',dir),{recursive:true});
-for (const name of ['index.html','omega.js','trends.json','worker/omega.mjs','tmdb.svg','style.css','cinema.svg','lecteur.js','zap.js','worker/index.mjs','worker/access.mjs','worker/providers.mjs']){
-  await writeFile(new URL(name,dir),await readFile(new URL(name,root)));
+const output=new URL('public/',root);
+await rm(output,{recursive:true,force:true});
+await mkdir(output);
+for(const name of ['index.html','style.css','lecteur.js','omega.js','zap.js','tmdb.svg','cinema.svg']){
+  if(name.endsWith('.js'))execFileSync(process.execPath,['--check',name],{cwd:root});
+  await copyFile(new URL(name,root),new URL(name,output));
 }
+console.log('ZAP · 7 fichiers publics');

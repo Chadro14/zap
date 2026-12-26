@@ -1,8 +1,0 @@
-{
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "zap-rdc",
-  "main": "cloudflare/worker.js",
-  "compatibility_date": "2026-06-01",
-  "workers_dev": true,
-  "observability": { "enabled": false }
-}

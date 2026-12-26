@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#090d10">
-<title>ZAP V6 · Omega</title>
+<title>ZAP · Films, séries et animes</title>
 <link rel="stylesheet" href="/style.css">
 <script src="/lecteur.js" defer></script><script src="/omega.js" defer></script><script src="/zap.js" defer></script>
 </head>
@@ -16,8 +16,8 @@
 <nav id="jump" aria-label="Parcourir"><button data-k="movie">Films</button><button data-k="tv">Séries</button><button data-k="anime">Animes</button></nav>
 <div id="tools" hidden>
 <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="search" placeholder="Rechercher un titre…" aria-label="Rechercher"></label>
-<button id="exit" class="quiet">Déconnexion</button></div>
-<button id="switch" class="quiet">Accès Sayuri</button>
+<button id="account" class="quiet">Mon compte</button></div>
+<button id="switch" class="quiet">Connexion</button>
 </header>
 <main>
 <section id="home" aria-label="Catalogue Omega">
@@ -26,6 +26,7 @@
   <div class="tease">
     <p class="eyebrow" id="spotMeta">En ce moment</p>
     <h1 id="spotTitle">Cinéma &amp; séries</h1>
+    <p id="synopsis"></p>
     <div class="buttons"><button class="main" id="feature">Explorer le catalogue</button><button class="quiet" id="moreInfo">Connexion</button></div>
   </div>
 </div>
@@ -37,19 +38,31 @@
 <section id="gate" hidden>
 <div class="welcome">
 <button id="gateBack" class="quiet">← Catalogue Omega</button>
-<p class="eyebrow">ACCÈS WHATSAPP</p>
-<h1>Connecte <br>ton écran<span>.</span></h1>
+<p class="eyebrow">MON ESPACE ZAP</p>
+<h1 id="greeting">Connexion</h1>
 <div id="login">
-<p class="lead">Sur ton téléphone, écris <strong>.netflix 5</strong> dans « Message à vous-même » avec Sayuri, puis ouvre ton lien privé.</p>
-<p class="hint">Sur une TV ou un autre appareil</p>
-<button class="main" id="pair" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>Afficher mon code</button>
+<form id="form">
+<label>Pseudo<input id="name" required minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Ton pseudo"></label>
+<label>Mot de passe<input id="password" required type="password" minlength="12" maxlength="128" autocomplete="current-password" placeholder="12 caractères minimum"></label>
+<p id="rules" hidden>Choisis un pseudo de 3 à 30 lettres, chiffres, tirets ou tirets bas. Garde ton mot de passe dans un endroit sûr. Il n’y a pas de récupération par e-mail.</p>
+<div class="buttons"><button type="submit" id="submit" class="main">Se connecter</button><button id="signup" type="button" class="quiet">Créer un compte</button></div>
+<button id="reset" type="button" class="quiet" hidden>Déconnecter les autres écrans et entrer</button>
+</form>
+<button id="pair" class="quiet">Connexion sur TV par code</button>
 </div>
 <div id="pending" hidden>
-<p class="lead">Sur WhatsApp, envoie cette commande à Sayuri dans « Message à vous-même ».</p>
+<p class="lead">Sur ton téléphone, ouvre ce même site et connecte-toi. Dans « Mon compte », valide ce code puis confirme ici.</p>
 <strong id="code"></strong>
-<p id="clock"></p><button id="cancel" class="quiet">Retour</button>
+<p id="clock"></p>
+<div class="buttons"><button id="claim" class="main">Terminer la connexion</button><button id="cancel" class="quiet">Retour</button></div>
 </div>
-<p id="status" role="status" aria-live="polite">Vérification de ton accès…</p>
+<div id="profile" hidden>
+<p class="lead">Associer ma TV</p>
+<p class="omegaHelp">Valide uniquement le code visible sur ton propre écran. Deux écrans maximum par compte.</p>
+<form id="approval"><label>Code de la TV<input id="tvCode" inputmode="numeric" pattern="[1-9][0-9]{7}" required maxlength="8" placeholder="8 chiffres" autocomplete="off"></label><button class="main">Valider le code</button></form>
+<div class="buttons"><button id="exit" class="quiet">Déconnexion</button><button id="exitAll" class="quiet">Déconnecter tous les écrans</button></div>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
 </div>
 </section>
 <section id="library" hidden>
@@ -58,10 +71,12 @@
     <nav id="omegaKinds" aria-label="Rechercher dans"><button data-type="movie">Films</button><button data-type="tv">Séries</button><button data-type="anime">Animes</button></nav>
     <button class="main" id="omegaGo">Rechercher</button>
   </div>
-  <p class="omegaHelp">Saisis un titre dans la barre de recherche. La mention « Lire dans ZAP » indique une vidéo disponible.</p>
+  <p class="omegaHelp" id="help">Recherche un titre au-delà des tendances. Seuls les titres portant le bouton « Lire » sont disponibles dans ZAP.</p>
+  <p id="verified" role="status"></p>
   <div id="omegaHome">
     <div class="heading"><h2 id="omegaHeading">Tendances</h2><span id="omegaCount"></span></div>
     <div id="omegaItems"></div>
+    <nav id="pages" aria-label="Résultats" hidden><button id="prev">← Précédente</button><span id="page"></span><button id="next">Suivante →</button></nav>
   </div>
   <div id="omegaDetail" hidden>
     <button class="quiet" id="omegaBack">← Résultats</button>
@@ -74,19 +89,19 @@
   </div>
 </section>
 <footer class="omegaCredits">
-    <strong>Crédits</strong> · OmegaTech, Crunchyroll, AniTrendz, Internet Archive et
+    <strong>Crédits</strong> · OmegaTech, Crunchyroll, AniTrendz, MyAnimeList et
     <a href="https://www.themoviedb.org/" rel="noreferrer" target="_blank"><img src="/tmdb.svg" width="84" alt="TMDB"></a>
     <br>This product uses the TMDB API but is not endorsed or certified by TMDB.
   </footer>
 </main>
 <section id="viewer" role="dialog" aria-modal="true" aria-label="Lecteur ZAP" hidden>
 <div class="panel">
-<div class="bar"><button class="quiet" id="back">← Retour</button><button id="save" class="quiet">+ Ma liste</button></div>
+<div class="bar"><button class="quiet" id="back">← Retour</button><button id="full" class="quiet">Plein écran</button></div>
 <video controls playsinline preload="metadata" id="screen" tabindex="0"></video>
 <div class="detail">
 <h2 id="film"></h2>
 <p id="note" role="status"></p>
-<div class="buttons"><button class="main" id="play">Lire</button><button class="quiet" id="retry">Autre source</button></div>
+<div class="buttons"><button class="main" id="play">Lire</button><button class="quiet" id="retry">Réessayer</button></div>
 <p id="credit"></p>
 </div></div>
 </section>

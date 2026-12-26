@@ -31,14 +31,32 @@ function artwork(value){
   }catch{}
   return '';
 }
+const french={
+  bluelock:"Après une défaite qui lui coûte sa place au tournoi national, Yoichi Isagi rejoint un centre où trois cents lycéens se disputent le rôle de buteur de l’équipe du Japon.",
+  dune:"Sur Arrakis, seule planète où l’on récolte l’épice, Paul Atréides voit le destin de sa famille basculer quand les rivalités de l’Empire éclatent.",
+  duneparttwo:"Paul se rapproche de Chani et des Fremen. Pour affronter la maison Harkonnen, il doit choisir entre leur confiance et le pouvoir d’une prophétie."
+};
+function extras(row,title){
+  const overview=french[key(title)]||clean(row.overview||row.description,920);
+  const genres=Array.isArray(row.genres)?row.genres.slice(0,7).map(x=>clean(x,45)).filter(Boolean):[];
+  return {...(overview?{overview}:{}),...(genres.length?{genres}:{})};
+}
+function malInfo(row){
+  const title=clean(row?.title).replace(/\s+add(?:read more\.)?$/i,'').trim();
+  const id=/^https:\/\/myanimelist\.net\/anime\/([1-9]\d{0,8})\//.exec(row?.url||'')?.[1];
+  if(!title||!id)return null;
+  const image=/^https:\/\/cdn\.myanimelist\.net\/(?:r\/\d+x\d+\/)?(images\/anime\/\d+\/\d+\.(?:jpg|webp|png))(?:\?.*)?$/.exec(row.cover);
+  return {kind:'anime',id:'mal-'+id,title,poster:image?'https://cdn.myanimelist.net/'+image[1]:'',
+    ...extras(row,title),episodeCount:number(Number(row.episodes))};
+}
 function movieInfo(row){
   if(!row||!media(row.id)||!['movie','tv'].includes(row.type)||!clean(row.title))return null;
-  return {id:String(row.id),kind:row.type,title:clean(row.title),year:year(row.year),poster:poster(row.poster),
+  return {id:String(row.id),kind:row.type,title:clean(row.title),year:year(row.year),poster:poster(row.poster),...extras(row,row.title),
     ...(poster(row.backdrop)?{backdrop:poster(row.backdrop)}:{})};
 }
 function animeInfo(row){
   if(!row||!cr(row.crId)||!clean(row.title))return null;
-  return {id:row.crId,kind:'anime',title:clean(row.title)};
+  return {id:row.crId,kind:'anime',title:clean(row.title),...extras(row,row.title)};
 }
 function unique(rows){
   return [...new Map(rows.filter(Boolean).map(x=>[x.id,x])).values()];
@@ -90,7 +108,8 @@ export function createOmega({request=fetch,now=Date.now}={}){
     pending.set(k,job);
     return job;
   }
-  async function search(kind,term=''){
+  async function search(kind,term='',page=1){
+    if(!Number.isInteger(page)||page<1||page>100||page>1&&(kind==='anime'||!term.trim()))invalid();
     if(!checkKind(kind)||typeof term!=='string'||term.length>96)invalid();
     const q=clean(term,96).replace(/\s+/g,' ');
     if(q&&q.length<2)invalid();
@@ -102,14 +121,28 @@ export function createOmega({request=fetch,now=Date.now}={}){
           return {suggestions,charts:array(chart.entries,12).map(r=>({title:clean(r.name,96),poster:artwork(r.image),kind:'anime'})).filter(x=>x.title)};
         });
       }
-      return lookup(anime,{action:'search',q},doc=>({
-        items:unique(array(doc.data?.results).filter(x=>x?.type==='series').map(animeInfo))
-      }));
+      const [crList,malList]=await Promise.allSettled([
+        lookup(anime,{action:'search',q},doc=>unique(array(doc.data?.results).filter(x=>x?.type==='series').map(animeInfo))),
+        lookup('/api/Anime/animelist',{action:'search',query:q,limit:'10'},doc=>unique(array(doc.data).map(malInfo)))
+      ]);
+      if(!crList.value&&!malList.value)throw crList.reason;
+      const metadata=new Map((malList.value||[]).map(m=>[key(m.title),m]));
+      const items=(crList.value||[]).map(row=>{
+        const match=metadata.get(key(row.title));
+        if(!match)return row;
+        metadata.delete(key(row.title));
+        return {...match,...row,malId:match.id};
+      });
+      const results=items.concat([...metadata.values()]);
+      const rank=x=>key(x.title)===key(q)?0:key(x.title).includes(key(q))?1:2;
+      return {items:results.sort((a,b)=>rank(a)-rank(b)),partial:!crList.value||!malList.value};
     }
-    // The gateway returns movies AND TV series even with type=movie.
-    return lookup(movies,q?{action:'search',query:q,type:kind}:{action:'trending',type:kind},doc=>({
-      items:unique(array(doc.data?.results).filter(row=>row?.type===kind).map(movieInfo))
-    }));
+    // "total" is the size of this mixed page, not the size of the catalogue.
+    return lookup(movies,q?{action:'search',query:q,type:kind,page}:{action:'trending',type:kind},doc=>{
+      const rows=array(doc.data?.results);
+      return {items:unique(rows.filter(row=>row?.type===kind).map(movieInfo)),
+        more:!!q&&rows.length>0&&page<100,page};
+    });
   }
   async function detail(kind,id){
     if(!checkKind(kind))invalid();
@@ -145,19 +178,5 @@ export function createOmega({request=fetch,now=Date.now}={}){
       return {items:items.sort((a,b)=>a.number-b.number)};
     });
   }
-  async function edition(title,byId){
-    if(title.kind!=='movie'||!title.year||!key(title.title))return null;
-    const entries=[...byId].filter(([,e])=>e.archive?.name&&Number(e.year)===title.year&&key(e.title)===key(title.title));
-    if(entries.length!==1)return null;
-    const [localId,{archive:a}]=entries[0];
-    if(!/^[\w.-]+$/.test(a.id)||!a.name.endsWith('.mp4'))return null;
-    const agreed=await lookup('/api/movie/archive-detail',{id:a.id},doc=>{
-      const expected='https://archive.org/download/'+encodeURIComponent(a.id)+'/'+encodeURIComponent(a.name);
-      return doc.id===a.id&&array(doc.sources).some(v=>v.file===a.name&&v.size_bytes===a.size&&v.url===expected);
-    });
-    // Only return the existing ZAP number. Sayuri still checks the licence,
-    // edition, digest, file size and access restrictions at playback time.
-    return agreed?localId:null;
-  }
-  return {search,detail,episodes,edition};
+  return {search,detail,episodes};
 }

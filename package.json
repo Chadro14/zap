@@ -1,21 +1,16 @@
 {
   "name": "zap-rdc",
-  "version": "1.0.0",
+  "version": "6.1.0",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=22.19.0"
-  },
+  "engines": { "node": "24.x" },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "standalone": "node scripts/standalone.mjs",
-    "dev": "wrangler dev --local",
-    "test": "node --test tests.mjs test/*.test.mjs",
-    "verify": "node scripts/verify.mjs",
-    "check": "npm test && npm run build && wrangler deploy --dry-run",
-    "deploy": "wrangler deploy"
+    "dev": "node scripts/dev.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm test && npm run build",
+    "check:providers": "node scripts/check-omega.mjs",
+    "trends": "node scripts/refresh-trends.mjs"
   },
-  "devDependencies": {
-    "wrangler": "4.176.0"
-  }
+  "dependencies": { "@vercel/blob": "3.0.1" }
 }

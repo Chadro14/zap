@@ -1,0 +1,9 @@
+.git
+.env*
+node_modules
+public
+dist
+*.log
+.zap-data
+.dev.vars*
+*.local

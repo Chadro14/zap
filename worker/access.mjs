@@ -1,97 +1,118 @@
-import {createHash, randomBytes, randomInt} from 'node:crypto';
-import {DatabaseSync} from 'node:sqlite';
+import {scrypt,randomBytes,randomInt,createHash,timingSafeEqual} from 'node:crypto';
+import {promisify} from 'node:util';
+import {stop} from './store.mjs';
 
-const TEN = 600_000;
-const WEEK = 7 * 86400_000;
-const random = () => randomBytes(32).toString('base64url');
-const hash = secret => createHash('sha256').update(secret).digest('hex');
-const key = v => typeof v === 'string' && /^[A-Za-z0-9_-]{43}$/.test(v) ? hash(v) : '';
-const failure = error => ({error});
+const derive=promisify(scrypt);
+const digest=value=>createHash('sha256').update(value).digest('hex');
+const token=()=>randomBytes(32).toString('hex');
+const week=7*24*3600;
+const valid=/^[a-f0-9]{64}$/;
+const unauthorized=()=>stop(401,'login');
+const unavailable=()=>stop(400,'pairing');
+const path=id=>'accounts/'+id+'.json';
+const ticket=code=>'pair/'+digest(code)+'.json';
+const readCookie=(request,name)=>(request.headers.get('cookie')||'').split(/;\s*/).find(x=>x.startsWith('__Host-'+name+'='))?.split('=')[1]||'';
+const cookie=(name,value,seconds)=>'__Host-'+name+'='+value+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+seconds;
+const passwordHash=async(pass,salt)=>(await derive(pass,salt,32,{N:32768,r:8,p:3,maxmem:64*1024*1024})).toString('hex');
+const active=(account,hash,now)=>account?.sessions?.some(s=>s.hash===hash&&s.expires>now);
+const publicUser=account=>({name:account.name});
 
-// Only this process writes sessions. Short-lived grants never touch disk.
-export function createAccess({database, now = Date.now}) {
-  const db = new DatabaseSync(database);
-  db.exec('CREATE TABLE IF NOT EXISTS devices(id TEXT PRIMARY KEY, account TEXT NOT NULL, until INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS owner ON devices(account)');
-  const clean = db.prepare('DELETE FROM devices WHERE until<=?');
-  const device = db.prepare('SELECT account, until FROM devices WHERE id=?');
-  const drop = db.prepare('DELETE FROM devices WHERE id=?');
-  const revoke = db.prepare('DELETE FROM devices WHERE account=?');
-  const add = db.prepare('INSERT INTO devices VALUES(?,?,?)');
-  const count = db.prepare('SELECT COUNT(*) AS n FROM devices WHERE account=?');
-  const users = db.prepare('SELECT DISTINCT account FROM devices');
-  const links = new Map(), pairs = new Map(), attempts = new Map();
-  let active = new Set(), confirmed = 0, initialized = false;
-  function purge() {
-    const t = now();
-    for (const map of [links,pairs,attempts]) for (const [id,item] of map) if (item.until <= t) map.delete(id);
-    clean.run(t);
+export function createAccess(store,now=Date.now){
+  const update=(key,change)=>store.update(key,change);
+  async function limit(group,id,max){
+    const bucket=Math.floor(now()/600000);
+    await update('limits/'+digest(group+':'+id+':'+bucket)+'.json',row=>{
+      if(row?.count>=max)stop(429,'slow');
+      return {count:(row?.count||0)+1};
+    });
   }
-  function remove(account) {
-    revoke.run(account);
-    for (const map of [links,pairs]) for (const [id,item] of map) if (item.account === account) map.delete(id);
-  }
-  function sync(ids) {
-    const next = new Set(ids);
-    if (!initialized) {
-      for (const {account} of users.all()) if (!next.has(account)) remove(account);
-      initialized = true;
+  async function session(req,required=true){
+    const [id,secret]=readCookie(req,'zap6').split('.');
+    if(valid.test(id)&&valid.test(secret)){
+      const account=await store.read(path(id)),hash=digest(secret);
+      if(active(account,hash,now()))return {id,hash,user:publicUser(account)};
     }
-    for (const id of active) if (!next.has(id)) remove(id);
-    active = next;
-    confirmed = now();
+    if(required)unauthorized();
+    return null;
   }
-  const valid = account => active.has(account) && now() - confirmed < 25_000;
-  function check(secret) {
-    const d = device.get(key(secret));
-    return d && d.until > now() && valid(d.account) ? d : null;
+  function add(account,hash,reset=false){
+    const sessions=reset?[]:account.sessions.filter(s=>s.expires>now());
+    if(sessions.length>=2)stop(409,'devices');
+    return {...account,sessions:[...sessions,{hash,expires:now()+week*1000}]};
   }
-  function issue(account) {
-    purge();
-    if (!valid(account)) return null;
-    for (const [id,item] of links) if (item.account === account) links.delete(id);
-    const token = random();
-    links.set(hash(token),{account,until:now()+TEN});
-    return token;
+  function connected(id,secret,account){
+    return {body:{user:publicUser(account)},cookies:[cookie('zap6',id+'.'+secret,week),cookie('screen','',0)]};
   }
-  function pair() {
-    purge();
-    if (pairs.size >= 256) return failure('busy');
-    let code;
-    do {code = String(randomInt(0,100_000_000)).padStart(8,'0')} while (pairs.has(code));
-    const secret = random();
-    pairs.set(code,{proof:hash(secret),until:now()+TEN});
-    return {code,secret};
+  async function sign(op,data,ip){
+    const {name,pass}=data;
+    if(typeof name!=='string'||!/^[a-zA-Z0-9_-]{3,30}$/.test(name)||
+       typeof pass!=='string'||pass.length<12||pass.length>128)stop(400,'credentials');
+    const id=digest(name.toLowerCase()),secret=token(),hash=digest(secret);
+    await limit('ip',ip,op==='register'?8:24);
+    if(op==='register'){
+      const salt=token(),password=await passwordHash(pass,salt);
+      const account=await update(path(id),old=>{
+        if(old)stop(409,'taken');
+        return add({name,salt,password,sessions:[]},hash);
+      });
+      return connected(id,secret,account);
+    }
+    await limit('user',id,10);
+    const record=await store.read(path(id));
+    const candidate=await passwordHash(pass,record?.salt||token());
+    if(!record||!timingSafeEqual(Buffer.from(record.password,'hex'),Buffer.from(candidate,'hex')))unauthorized();
+    const account=await update(path(id),entry=>{
+      if(entry?.password!==candidate)unauthorized();
+      return add(entry,hash,data.reset===true);
+    });
+    return connected(id,secret,account);
   }
-  function authorize(account, code) {
-    purge();
-    if (!valid(account)) return 'inactive';
-    const state = attempts.get(account) || {n:0,until:now()+60_000};
-    attempts.set(account,state);
-    if (++state.n > 6) return 'slow';
-    const item = pairs.get(code);
-    if (!item || item.account) return 'invalid';
-    item.account = account;
-    return 'ok';
+  async function action(op,req,data,ip){
+    if(op==='session')return {body:{user:(await session(req,false))?.user??null}};
+    if(op==='register'||op==='login')return sign(op,data,ip);
+    if(op==='logout'){
+      const s=await session(req,false);
+      if(s)await update(path(s.id),account=>{
+        if(!active(account,s.hash,now()))unauthorized();
+        return {...account,sessions:data.all===true?[]:account.sessions.filter(x=>x.hash!==s.hash)};
+      });
+      return {body:{user:null},cookies:[cookie('zap6','',0),cookie('screen','',0)]};
+    }
+    if(op==='pair'){
+      await limit('screen',ip,8);
+      const code=String(randomInt(10000000,100000000)),secret=token();
+      const entry=await update(ticket(code),old=>{
+        if(old?.expires>now())stop(409,'conflict');
+        return {proof:digest(secret),expires:now()+300000};
+      });
+      return {body:{code,expires:entry.expires},cookies:[cookie('screen',secret,300)]};
+    }
+    const {code}=data;
+    if(typeof code!=='string'||!/^[1-9]\d{7}$/.test(code))unavailable();
+    const key=ticket(code);
+    if(op==='approve'){
+      const s=await session(req);
+      await limit('approval',s.id,6);
+      await update(key,row=>{
+        if(!row||row.expires<=now()||row.claimed||row.id)unavailable();
+        return {...row,id:s.id,by:s.hash};
+      });
+      return {body:{approved:true}};
+    }
+    if(op!=='claim')stop(404,'unknown');
+    const secret=readCookie(req,'screen');
+    if(!valid.test(secret))unavailable();
+    const proof=digest(secret);
+    const row=await update(key,entry=>{
+      if(!entry?.id||entry.expires<=now()||entry.proof!==proof||entry.claimed)unavailable();
+      return {id:entry.id,by:entry.by,claimed:true,expires:entry.expires};
+    });
+    const next=token();
+    const account=await update(path(row.id),entry=>{
+      if(!active(entry,row.by,now())||row.expires<=now())unavailable();
+      return add(entry,digest(next));
+    });
+    return connected(row.id,next,account);
   }
-  // Synchronous mutation prevents races between simultaneous redemptions.
-  function exchange({token,code,proof,old}) {
-    const tv = code !== undefined;
-    const map = tv ? pairs : links;
-    const id = tv ? code : key(token);
-    const item = map.get(id);
-    if (!item || item.until <= now() || (tv && key(proof)!==item.proof)) return failure('expired');
-    if (tv && !item.account) return {pending:true};
-    const {account} = item;
-    if (!valid(account)) return failure('inactive');
-    clean.run(now());
-    const renew = check(old)?.account === account;
-    if (!renew && count.get(account).n >= 2) return failure('limit');
-    const secret = random();
-    if (renew) drop.run(key(old));
-    add.run(hash(secret),account,now()+WEEK);
-    map.delete(id);
-    return {secret};
-  }
-  return {sync,check,issue,pair,authorize,exchange,remove,
-    logout(secret){drop.run(key(secret))},close(){db.close()}};
+  return {action,session};
 }

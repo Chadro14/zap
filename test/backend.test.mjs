@@ -1,83 +1,131 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createAccess} from '../worker/access.mjs';
+import {randomBytes} from 'node:crypto';
+import {memory} from './memory.mjs';
 import {createZap} from '../worker/index.mjs';
+import {privateStore} from '../worker/store.mjs';
+import {createLibrary} from '../worker/editions.mjs';
+import {BlobPreconditionFailedError} from '@vercel/blob';
 
-test('a private grant is one-time, expires, caps screens and fails closed on revocation',()=>{
-  let t=1000;
-  const a=createAccess({database:':memory:',now:()=>t});
-  assert.equal(a.issue('u'),null);
-  a.sync(['u']);
-  const old=a.issue('u'),token=a.issue('u');
-  assert.equal(a.exchange({token:old}).error,'expired');
-  const x=a.exchange({token});
-  assert.ok(a.check(x.secret));
-  assert.equal(a.exchange({token}).error,'expired');
-  const pair=a.pair();
-  assert.equal(a.exchange({code:pair.code,proof:'guess'}).error,'expired');
-  assert.ok(a.exchange({code:pair.code,proof:pair.secret}).pending);
-  assert.equal(a.authorize('u',pair.code),'ok');
-  assert.equal(a.authorize('u',pair.code),'invalid');
-  const y=a.exchange({code:pair.code,proof:pair.secret});
-  assert.ok(a.check(y.secret));
-  assert.equal(a.exchange({code:pair.code,proof:pair.secret}).error,'expired');
-  const third=a.issue('u');
-  assert.equal(a.exchange({token:third}).error,'limit');
-  a.logout(x.secret);assert.ok(a.exchange({token:third}).secret);
-  t+=26000;assert.equal(a.check(y.secret),null);
-  a.sync(['u']);assert.ok(a.check(y.secret));
-  const stale=a.issue('u'),expired=a.pair();t+=600001;a.sync(['u']);
-  assert.equal(a.exchange({token:stale}).error,'expired');
-  assert.equal(a.authorize('u',expired.code),'invalid');
-  a.sync([]);a.sync(['u']);assert.equal(a.check(y.secret),null);
-  a.close();
+const origin='https://zap.test';
+const credentials=()=>({name:'test-'+randomBytes(4).toString('hex'),pass:randomBytes(20).toString('hex')});
+function setup(extra={}){
+  const store=memory();
+  let time=Date.now();
+  const handle=createZap({store,now:()=>time,...extra});
+  async function call(op,data,cookie='',headers={}){
+    const result=await handle(new Request(origin+'/api/zap?op='+op,{
+      headers:{cookie,origin,'content-type':'application/json',...headers},
+      ...(data?{method:'POST',body:JSON.stringify(data)}:{})
+    }));
+    assert.match(result.headers.get('cache-control'),/no-store/);
+    const cookies=result.headers.getSetCookie();
+    return {status:result.status,body:await result.json(),cookie:cookies[0]?.split(';')[0],cookies};
+  }
+  return {store,call,advance:ms=>{time+=ms}};
+}
+test('Fail closed when private storage is missing or fails, never echo an exception',async()=>{
+  const unavailable={async read(){throw Error('internal')}};
+  for(const store of [undefined,unavailable]){
+    const r=await setup({store}).call('session',null,'__Host-zap6='+'0'.repeat(64)+'.'+'1'.repeat(64));
+    assert.equal(r.status,503);assert.deepEqual(r.body,{error:'storage'});
+  }
 });
-
-test('origin, cookie, stream allowlist, expired access, private catalogue protected',async t=>{
-  const origin='https://zap.test';
-  const {server,access}=createZap({origin,database:':memory:',load:async()=>({
-    zapRecords:()=>[{id:'1',code:'01',title:'A',entry:{file:'test',credit:'CC0',sources:['a/ae/test.webm']}}],
-    resolveStreams:async()=>['https://archive.org/download/allowed/test.mp4','https://other.test/not-allowed.mp4']
-  })});
-  await new Promise(r=>server.listen(0,'127.0.0.1',r));
-  t.after(()=>server.close());
-  const {request}=await import('node:http');
-  const call=(path,body,cookie='',site=origin)=>new Promise((resolve,reject)=>{
-    const req=request({hostname:'127.0.0.1',port:server.address().port,path,method:body?'POST':'GET',headers:{
-      Host:'zap.test',Origin:site,Cookie:cookie,'Content-Type':'application/json'
-    }},res=>{
-      let data='';res.on('data',c=>data+=c);res.on('end',()=>resolve({data,headers:res.headers,status:res.statusCode}));
-    });
-    req.on('error',reject);req.end(body?JSON.stringify(body):undefined);
+test('Reject untrusted origins, wrong methods, oversized requests and invalid credentials',async()=>{
+  const {call}=setup(),data=credentials();
+  assert.equal((await call('register',data,'',{origin:'https://other.test'})).status,403);
+  assert.equal((await call('register',data,'',{'sec-fetch-site':'cross-site'})).status,403);
+  assert.equal((await call('register',data,'',{'content-type':'text/plain'})).status,415);
+  assert.equal((await call('login')).status,405);
+  assert.equal((await call('login',{pass:'x'.repeat(2400)})).status,413);
+  assert.equal((await call('register',{...data,pass:'short'})).status,400);
+  assert.equal((await call('register',{...data,name:'../unsafe'})).status,400);
+  assert.equal((await call('search&kind=movie&q=abc')).status,401);
+  assert.equal((await call('play&kind=movie&id=12')).status,401);
+});
+test('Password and cookie secrets stay out of storage, sessions expire and can be revoked',async()=>{
+  const {call,store,advance}=setup(),data=credentials();
+  const r=await call('register',data);
+  assert.equal(r.status,200);
+  assert.match(r.cookies[0],/^__Host-zap6=.*Path=\/; HttpOnly; Secure; SameSite=Strict; Max-Age=604800$/);
+  const json=JSON.stringify([...store.map]);
+  for(const secret of [data.pass,r.cookie.split('.')[1]])assert.equal(json.includes(secret),false);
+  assert.deepEqual((await call('session',null,r.cookie)).body,{user:{name:data.name}});
+  assert.equal((await call('register',{...data,name:data.name.toUpperCase()})).status,409);
+  assert.equal((await call('login',{...data,pass:credentials().pass})).status,401);
+  const second=await call('login',data);
+  assert.equal((await call('login',data)).body.error,'devices');
+  const reset=await call('login',{...data,reset:true});
+  assert.equal(reset.status,200);
+  assert.equal((await call('session',null,second.cookie)).body.user,null);
+  assert.equal((await call('logout',{},reset.cookie)).status,200);
+  assert.equal((await call('session',null,reset.cookie)).body.user,null);
+  const next=await call('login',data);
+  advance(604800000);
+  assert.equal((await call('session',null,next.cookie)).body.user,null);
+});
+test('One-time TV approval requires a bound browser, live session and unexpired code',async()=>{
+  const {call,advance}=setup(),phone=await call('register',credentials());
+  const tv=await call('pair',{}),code={code:tv.body.code};
+  assert.equal((await call('claim',code,tv.cookie)).status,400);
+  assert.equal((await call('approve',code)).status,401);
+  assert.equal((await call('approve',code,phone.cookie)).status,200);
+  assert.equal((await call('claim',code,phone.cookie)).status,400);
+  const attempts=await Promise.all([call('claim',code,tv.cookie),call('claim',code,tv.cookie)]);
+  assert.deepEqual(attempts.map(r=>r.status).sort(),[200,400]);
+  const connected=attempts.find(r=>r.status===200);
+  assert.deepEqual(connected.body,phone.body);
+  const next=await call('pair',{});
+  advance(300001);
+  assert.equal((await call('approve',{code:next.body.code},phone.cookie)).status,400);
+  const pending=await call('pair',{}),data={code:pending.body.code};
+  await call('approve',data,phone.cookie);
+  await call('logout',{all:true},phone.cookie);
+  assert.equal((await call('claim',data,pending.cookie)).status,400);
+  assert.equal((await call('session',null,connected.cookie)).body.user,null);
+});
+test('Pairing has a persistent quota',async()=>{
+  const {call}=setup();
+  for(let i=0;i<8;i++)assert.equal((await call('pair',{})).status,200);
+  assert.equal((await call('pair',{})).status,429);
+});
+test('Re-check the session after the provider responds',async()=>{
+  const {call}=setup({omega:{async search(){
+    await call('logout',{},r.cookie);return {items:[]};
+  }}});
+  const r=await call('register',credentials());
+  assert.equal((await call('search&kind=movie&q=hello',null,r.cookie)).status,401);
+});
+test('Blob writes retry precondition conflicts against the latest private version',async()=>{
+  let version=1;
+  const store=privateStore({
+    read:async(key,options)=>{
+      assert.deepEqual(options,{access:'private',useCache:false});
+      return {statusCode:200,blob:{etag:String(version)},stream:Response.json({count:version}).body};
+    },
+    write:async(key,value,opts)=>{
+      assert.equal(opts.ifMatch,String(version));assert.equal(opts.access,'private');
+      assert.equal(opts.allowOverwrite,true);assert.equal(opts.addRandomSuffix,false);
+      if(version++===1)throw new BlobPreconditionFailedError();
+    }
   });
-  for(const removed of ['/free.json','/free.js','/heiwa.js','/trends.json'])assert.equal((await call(removed)).status,404);
-  const free=await call('/');
-  assert.equal(free.status,200);
-  assert.doesNotMatch(free.data,/youtube|heiwa|iframe/i);
-  assert.equal(free.headers['set-cookie'],undefined);
-  assert.equal(JSON.parse((await call('/api/health')).data).version,6);
-  assert.match(free.headers['content-security-policy'],/frame-src 'none';/);
-  assert.equal(free.headers['referrer-policy'],'strict-origin-when-cross-origin');
-  assert.equal((await call('/api/catalogue')).status,401);
-  assert.equal((await call('/api/play/1')).status,401);
-  for (const p of ['/catalogue.js','/worker/access.mjs','/.zap.json','/.env','/.zap-data/sessions.sqlite']) assert.equal((await call(p)).status,404);
-  access.sync(['u']);
-  const token=access.issue('u');
-  assert.equal((await call('/api/link',{token},'','https://other.test')).status,403);
-  const result=await call('/api/link',{token});
-  assert.equal(result.status,200);
-  const raw=result.headers['set-cookie'][0];
-  assert.match(raw,/Secure; HttpOnly; SameSite=Strict/);
-  const cookie=raw.split(';')[0];
-  assert.equal((await call('/api/link',{token})).status,403);
-  const list=await call('/api/catalogue',null,cookie);
-  assert.equal(list.status,200);
-  assert.match(list.headers['cache-control'],/no-store/);
-  assert.equal(JSON.parse(list.data).source,'omega');
-  assert.equal(JSON.parse(list.data).items,undefined);
-  assert.equal((await call('/api/heiwa/catalogue',null,cookie)).status,404);
-  const play=await call('/api/play/1',null,cookie);
-  assert.equal(play.status,404);
-  access.sync([]);
-  assert.equal((await call('/api/play/1',null,cookie)).status,401);
+  assert.deepEqual(await store.update('accounts/test',row=>({count:row.count+1})),{count:3});
+});
+test('Verified edition only, expired checks and unknown media fail closed',async()=>{
+  const now=Date.now(),key='movie:1';
+  const row={key,url:'https://archive.org/download/example/test.mp4',bytes:12345,etag:'"test"',version:'VF',
+    licence:'fixture',credit:'unit test',evidence:'unit test',publicDistribution:true,territories:['CD'],
+    testedFrom:'CD',checked:now,expires:now+900000,full:true};
+  const request=async()=>new Response(null,{headers:{'content-length':'12345','content-type':'video/mp4','accept-ranges':'bytes',etag:'"test"'}});
+  for(const changes of [{territories:['FR']},{full:false},{evidence:''},{expires:0},{checked:0},{testedFrom:'FR'},
+    {url:'https://archive.org.other.test/download/example/test.mp4'},{bytes:20},{etag:'"changed"'}]){
+    assert.equal(await createLibrary({rows:[{...row,...changes}],request}).check(key),null);
+  }
+  const library=createLibrary({rows:[row],request});
+  const {call}=setup({library}),login=await call('register',credentials());
+  assert.deepEqual((await call('availability',null,login.cookie)).body.items,[{key,version:'VF'}]);
+  assert.equal((await call('play&kind=movie&id=1',null,login.cookie)).body.url,row.url);
+  assert.equal((await call('play&kind=movie&id=2',null,login.cookie)).status,404);
+  assert.equal((await call('play&kind=movie&id=../x',null,login.cookie)).status,400);
+  assert.deepEqual(await createLibrary().list(),[]);
 });

@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {request} from 'node:http';
 import {createOmega} from '../worker/omega.mjs';
-import {createZap} from '../worker/index.mjs';
 
 const ok=data=>Response.json({statusCode:200,success:true,data});
 const film={id:12,type:'movie',title:'Essai',year:'2026',poster:'https://other.test/no.jpg',rating:6};
@@ -53,29 +51,41 @@ test('Omega · anime season titles, film grouping, access flags and strict respo
   assert.deepEqual((await api.episodes('GY5VCD5N4')).items,[{id:'GD9UE9W7K',number:25,title:'Test',minutes:0,premium:true}]);
   await assert.rejects(api.episodes('GRX0C49DZ'),{status:502});
 });
-test('Omega · only match an approved archive file and leave final verification to Sayuri',async()=>{
-  const data={id:'example',sources:[{file:'example.mp4',size_bytes:42,url:'https://archive.org/download/example/example.mp4'}]};
-  const mock=()=>createOmega({request:()=>Response.json({...data,success:true,statusCode:200})});
-  const info={kind:'movie',title:'Test',year:1923};
-  const map=new Map([['102',{...info,archive:{id:'example',name:'example.mp4',size:42}}]]);
-  assert.equal(await mock().edition(info,map),'102');
-  assert.equal(await mock().edition({...info,year:2024},map),null);
-  data.sources[0].size_bytes=40;assert.equal(await mock().edition(info,map),null);
-  data.sources[0].size_bytes=42;data.sources[0].url='https://other.test/example.mp4';
-  assert.equal(await mock().edition(info,map),null);
+
+test('Two remote pages stay distinct and never claim a global total',async()=>{
+  const api=createOmega({request:url=>ok({total:1,results:[{...film,id:Number(url.searchParams.get('page'))},show]})});
+  assert.equal((await api.search('movie','Test',1)).items[0].id,'1');
+  assert.equal((await api.search('movie','Test',2)).items[0].id,'2');
+  for(const n of [0,-1,101,1.5])await assert.rejects(api.search('movie','Test',n),{status:400});
 });
-test('Omega · private access control before and after the upstream request',async t=>{
-  let count=0;
-  const omega=createOmega({request:()=>{count++;access.sync([]);return ok({results:[film]})}});
-  const {server,access}=createZap({origin:'https://zap.test',database:':memory:',omega,load:async()=>({zapRecords:()=>[]})});
-  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));t.after(()=>server.close());
-  const get=(cookie='')=>new Promise((resolve,reject)=>{
-    const req=request({host:'127.0.0.1',port:server.address().port,path:'/api/omega/search?kind=movie&q=hello',headers:{Host:'zap.test',Cookie:cookie}},res=>{
-      res.resume();res.on('end',()=>resolve(res.statusCode));
-    });req.on('error',reject);req.end();
+test('MyAnimeList enriches exact matches, no external streams or poster URLs outside the allowlist',async()=>{
+  const a={title:'Blue Lock addread more.',url:'https://myanimelist.net/anime/49596/Blue_Lock',
+    cover:'https://cdn.myanimelist.net/r/50x70/images/anime/1258/126929.jpg?s=discard',episodes:'24',streams:['https://fake.test/test']};
+  const api=createOmega({request:url=>url.pathname.endsWith('/animelist')?
+    ok([a,{...a,url:'https://myanimelist.net/anime/50/Other',title:'Other add',cover:'https://fake.test/p.jpg'}]):
+    ok({results:[{type:'series',title:'BLUE LOCK',crId:'G4PH0WEKE'}]})});
+  const data=await api.search('anime','Blue Lock');
+  assert.equal(data.items.length,2);
+  assert.equal(data.items[0].id,'G4PH0WEKE');
+  assert.equal(data.items[0].malId,'mal-49596');
+  assert.equal(data.items[0].poster,'https://cdn.myanimelist.net/images/anime/1258/126929.jpg');
+  assert.equal(data.items[1].poster,'');
+  assert.doesNotMatch(JSON.stringify(data),/streams|fake.test|discard/);
+});
+test('An anime search survives loss of one metadata service',async()=>{
+  const api=createOmega({request:url=>url.pathname.endsWith('/animelist')?new Response('',{status:500}):
+    ok({results:[{type:'series',title:'BLUE LOCK',crId:'G4PH0WEKE'}]})});
+  const data=await api.search('anime','Blue Lock');
+  assert.ok(data.partial);assert.equal(data.items.length,1);
+});
+test('Optional TMDB localization is scoped to one host, omits the credential and falls back on errors',async()=>{
+  const {localize}=await import('../worker/tmdb.mjs');
+  const base={id:'12',kind:'movie',title:'Movie'};
+  const result=await localize(base,'fixture',async(url,opts)=>{
+    assert.equal(url,'https://api.themoviedb.org/3/movie/12?language=fr-FR');
+    assert.equal(opts.redirect,'error');
+    return Response.json({id:12,title:'Film',overview:'Résumé',embed_url:'fixture'});
   });
-  assert.equal(await get(),401);assert.equal(count,0);
-  access.sync(['local']);
-  const cookie='__Host-zap='+access.exchange({token:access.issue('local')}).secret;
-  assert.equal(await get(cookie),401);assert.equal(count,1);
+  assert.equal(result.overview,'Résumé');assert.doesNotMatch(JSON.stringify(result),/fixture/);
+  assert.deepEqual(await localize(base,'fixture',()=>{throw Error()}),base);
 });
