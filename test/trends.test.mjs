@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createZap} from '../worker/index.mjs';
+import {createXelbox} from '../worker/index.mjs';
 test('Public trends survive outages with metadata only',async()=>{
-  const handle=createZap({omega:{async search(){throw Error('offline')}}});
-  const get=q=>handle(new Request('https://zap.test/api/zap?op=trends&kind='+q));
+  const handle=createXelbox({omega:{async search(){throw Error('offline')}}});
+  const get=q=>handle(new Request('https://xelbox.test/api/xelbox?op=trends&kind='+q));
   for(const kind of ['movie','tv','anime']){
     const result=await (await get(kind)).json();
     assert.ok(result.stored&&result.items.length>0);

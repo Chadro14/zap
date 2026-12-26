@@ -27,7 +27,7 @@ export function createAccess(store,now=Date.now){
     });
   }
   async function session(req,required=true){
-    const [id,secret]=readCookie(req,'zap6').split('.');
+    const [id,secret]=readCookie(req,'xelbox').split('.');
     if(valid.test(id)&&valid.test(secret)){
       const account=await store.read(path(id)),hash=digest(secret);
       if(active(account,hash,now()))return {id,hash,user:publicUser(account)};
@@ -41,7 +41,7 @@ export function createAccess(store,now=Date.now){
     return {...account,sessions:[...sessions,{hash,expires:now()+week*1000}]};
   }
   function connected(id,secret,account){
-    return {body:{user:publicUser(account)},cookies:[cookie('zap6',id+'.'+secret,week),cookie('screen','',0)]};
+    return {body:{user:publicUser(account)},cookies:[cookie('xelbox',id+'.'+secret,week),cookie('screen','',0)]};
   }
   async function sign(op,data,ip){
     const {name,pass}=data;
@@ -76,7 +76,7 @@ export function createAccess(store,now=Date.now){
         if(!active(account,s.hash,now()))unauthorized();
         return {...account,sessions:data.all===true?[]:account.sessions.filter(x=>x.hash!==s.hash)};
       });
-      return {body:{user:null},cookies:[cookie('zap6','',0),cookie('screen','',0)]};
+      return {body:{user:null},cookies:[cookie('xelbox','',0),cookie('screen','',0)]};
     }
     if(op==='pair'){
       await limit('screen',ip,8);

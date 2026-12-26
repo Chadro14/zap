@@ -2,19 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
 import {memory} from './memory.mjs';
-import {createZap} from '../worker/index.mjs';
+import {createXelbox} from '../worker/index.mjs';
 import {privateStore} from '../worker/store.mjs';
 import {createLibrary} from '../worker/editions.mjs';
 import {BlobPreconditionFailedError} from '@vercel/blob';
 
-const origin='https://zap.test';
+const origin='https://xelbox.test';
 const credentials=()=>({name:'test-'+randomBytes(4).toString('hex'),pass:randomBytes(20).toString('hex')});
 function setup(extra={}){
   const store=memory();
   let time=Date.now();
-  const handle=createZap({store,now:()=>time,...extra});
+  const handle=createXelbox({store,now:()=>time,...extra});
   async function call(op,data,cookie='',headers={}){
-    const result=await handle(new Request(origin+'/api/zap?op='+op,{
+    const result=await handle(new Request(origin+'/api/xelbox?op='+op,{
       headers:{cookie,origin,'content-type':'application/json',...headers},
       ...(data?{method:'POST',body:JSON.stringify(data)}:{})
     }));
@@ -27,7 +27,7 @@ function setup(extra={}){
 test('Fail closed when private storage is missing or fails, never echo an exception',async()=>{
   const unavailable={async read(){throw Error('internal')}};
   for(const store of [undefined,unavailable]){
-    const r=await setup({store}).call('session',null,'__Host-zap6='+'0'.repeat(64)+'.'+'1'.repeat(64));
+    const r=await setup({store}).call('session',null,'__Host-xelbox='+'0'.repeat(64)+'.'+'1'.repeat(64));
     assert.equal(r.status,503);assert.deepEqual(r.body,{error:'storage'});
   }
 });
@@ -47,7 +47,7 @@ test('Password and cookie secrets stay out of storage, sessions expire and can b
   const {call,store,advance}=setup(),data=credentials();
   const r=await call('register',data);
   assert.equal(r.status,200);
-  assert.match(r.cookies[0],/^__Host-zap6=.*Path=\/; HttpOnly; Secure; SameSite=Strict; Max-Age=604800$/);
+  assert.match(r.cookies[0],/^__Host-xelbox=.*Path=\/; HttpOnly; Secure; SameSite=Strict; Max-Age=604800$/);
   const json=JSON.stringify([...store.map]);
   for(const secret of [data.pass,r.cookie.split('.')[1]])assert.equal(json.includes(secret),false);
   assert.deepEqual((await call('session',null,r.cookie)).body,{user:{name:data.name}});

@@ -28,7 +28,7 @@ function response(body,status=200,cookies=[]){
   for(const cookie of cookies)headers.append('set-cookie',cookie);
   return Response.json(body,{status,headers});
 }
-export function createZap({store,now=Date.now,omega=createOmega(),library=createLibrary(),tmdb,local=false}={}){
+export function createXelbox({store,now=Date.now,omega=createOmega(),library=createLibrary(),tmdb,local=false}={}){
   const access=store&&createAccess(store,now);
   const throttle=new Map();
   return async function handle(req){

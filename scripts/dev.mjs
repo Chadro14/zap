@@ -1,11 +1,11 @@
 import './build.mjs';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
-import {createZap} from '../worker/index.mjs';
+import {createXelbox} from '../worker/index.mjs';
 import {memory} from '../test/memory.mjs';
 import config from '../vercel.json' with {type:'json'};
 
-const handle=createZap({store:memory(),local:true});
+const handle=createXelbox({store:memory(),local:true});
 const port=Number(process.env.PORT||3186),base='http://localhost:'+port;
 const mime={html:'text/html',svg:'image/svg+xml',css:'text/css',js:'text/javascript'};
 createServer(async(req,res)=>{
@@ -14,7 +14,7 @@ createServer(async(req,res)=>{
     const url=new URL(req.url,base);
     if(url.origin!==base){res.writeHead(400).end();return}
     for(const h of config.headers[0].headers)res.setHeader(h.key,h.value);
-    if(url.pathname==='/api/zap'){
+    if(url.pathname==='/api/xelbox'){
       const result=await handle(new Request(url,{headers:req.headers,method:req.method,
         ...(['GET','HEAD'].includes(req.method)?{}:{body:req,duplex:'half'})}));
       for(const [key,value] of result.headers)if(key!=='set-cookie')res.setHeader(key,value);

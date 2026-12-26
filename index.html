@@ -5,14 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#090d10">
-<title>ZAP · Films, séries et animes</title>
+<link rel="icon" type="image/svg+xml" href="/xelbox.svg">
+<title>xelbox · Films, séries et animes</title>
 <link rel="stylesheet" href="/style.css">
-<script src="/lecteur.js" defer></script><script src="/omega.js" defer></script><script src="/zap.js" defer></script>
+<script src="/lecteur.js" defer></script><script src="/omega.js" defer></script><script src="/xelbox.js" defer></script>
 </head>
 <body>
 <header>
-<button id="brand" aria-label="Zap, accueil"><svg viewBox="0 0 120 46" aria-hidden="true"><path d="M7 4H51L20 32H43L34 42H0L3 32 24 14H4ZM39 42 56 4H74L81 42H68L67 35H55L52 42Zm19-16h8l-2-12h-1Zm26 16 5-38h19c18 0 14 27-3 27h-7l-2 11Zm16-21h5c5 0 6-7 1-7h-5Z" fill-rule="evenodd"/></svg></button>
-<span id="identity">OMEGA</span>
+<button id="brand" aria-label="xelbox, accueil">
+<svg viewBox="0 0 222 54" aria-hidden="true" fill-rule="evenodd">
+<path d="M0 14h14l6 9 6-9h14L27 32l14 20H27l-7-11-7 11H0l13-20Z"/>
+<path d="M78 36H51c1 5 5 7 10 7 4 0 7-1 10-4l6 7c-4 5-10 7-17 7-12 0-21-8-21-20s9-20 20-20c13 0 21 10 19 23Zm-27-7h16c-1-4-4-7-8-7s-7 3-8 7ZM83 1h12v51H83ZM101 1h12v16q4-4 10-4c10 0 18 8 18 20s-8 20-18 20q-6 0-11-5v4h-11Zm11 32a8.5 9.5 0 1 0 17 0 8.5 9.5 0 1 0-17 0Z"/>
+<path d="M144 33a20 20 0 1 0 40 0 20 20 0 1 0-40 0Zm15-9 14 9-14 9Z"/>
+<path d="M182 14h14l6 9 6-9h14l-13 18 13 20h-14l-6-11-7 11h-14l14-20Z"/>
+</svg></button>
 <nav id="jump" aria-label="Parcourir"><button data-k="movie">Films</button><button data-k="tv">Séries</button><button data-k="anime">Animes</button></nav>
 <div id="tools" hidden>
 <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="search" placeholder="Rechercher un titre…" aria-label="Rechercher"></label>
@@ -20,7 +26,7 @@
 <button id="switch" class="quiet">Connexion</button>
 </header>
 <main>
-<section id="home" aria-label="Catalogue Omega">
+<section id="home" aria-label="Catalogue xelbox">
 <div id="spot">
   <div class="art"><img id="artwork" alt=""></div>
   <div class="tease">
@@ -37,8 +43,8 @@
 </section>
 <section id="gate" hidden>
 <div class="welcome">
-<button id="gateBack" class="quiet">← Catalogue Omega</button>
-<p class="eyebrow">MON ESPACE ZAP</p>
+<button id="gateBack" class="quiet">← Catalogue xelbox</button>
+<p class="eyebrow">Mon espace xelbox</p>
 <h1 id="greeting">Connexion</h1>
 <div id="login">
 <form id="form">
@@ -71,7 +77,7 @@
     <nav id="omegaKinds" aria-label="Rechercher dans"><button data-type="movie">Films</button><button data-type="tv">Séries</button><button data-type="anime">Animes</button></nav>
     <button class="main" id="omegaGo">Rechercher</button>
   </div>
-  <p class="omegaHelp" id="help">Recherche un titre au-delà des tendances. Seuls les titres portant le bouton « Lire » sont disponibles dans ZAP.</p>
+  <p class="omegaHelp" id="help">Recherche un titre au-delà des tendances. Seuls les titres portant le bouton « Lire » sont disponibles dans xelbox.</p>
   <p id="verified" role="status"></p>
   <div id="omegaHome">
     <div class="heading"><h2 id="omegaHeading">Tendances</h2><span id="omegaCount"></span></div>
@@ -94,7 +100,7 @@
     <br>This product uses the TMDB API but is not endorsed or certified by TMDB.
   </footer>
 </main>
-<section id="viewer" role="dialog" aria-modal="true" aria-label="Lecteur ZAP" hidden>
+<section id="viewer" role="dialog" aria-modal="true" aria-label="Lecteur xelbox" hidden>
 <div class="panel">
 <div class="bar"><button class="quiet" id="back">← Retour</button><button id="full" class="quiet">Plein écran</button></div>
 <video controls playsinline preload="metadata" id="screen" tabindex="0"></video>
@@ -105,5 +111,5 @@
 <p id="credit"></p>
 </div></div>
 </section>
-<noscript>Active JavaScript dans ton navigateur pour ouvrir ZAP.</noscript>
+<noscript>Active JavaScript dans ton navigateur pour ouvrir xelbox.</noscript>
 </body></html>

@@ -12,7 +12,7 @@ function element(tag,cls,text=''){const n=document.createElement(tag);n.classNam
 async function api(op,data,params={}){
   const options={cache:'no-store',credentials:'same-origin'};
   if(data){options.method='POST';options.headers={'Content-Type':'application/json'};options.body=JSON.stringify(data)}
-  const url='/api/zap?'+new URLSearchParams({op,...params});
+  const url='/api/xelbox?'+new URLSearchParams({op,...params});
   const res=await fetch(url,options);
   const result=await res.json();
   if(!res.ok){const err=new Error(result.error);err.status=res.status;throw err}

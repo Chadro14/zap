@@ -1,12 +1,12 @@
-# ZAP V6 sur Vercel
+# xelbox sur Vercel
 
-Cette branche conserve l’interface et les intégrations Omega de ZAP. Elle utilise une fonction Node.js indépendante, un compte par pseudo et un espace Vercel Blob privé. Aucun autre serveur ou bot ne participe à la connexion.
+Cette branche conserve l’interface et les intégrations Omega de ZAP V6. Elle utilise une fonction Node.js indépendante, un compte par pseudo et un espace Vercel Blob privé. Aucun autre serveur ou bot ne participe à la connexion.
 
 ## Test local
 
 Avec Node 24, exécuter `npm ci`, puis `npm run check`. Lancer `npm run dev` et ouvrir `http://localhost:3186`. Seul le serveur local utilise des comptes temporaires en mémoire. Utiliser des données de test. La commande `npm run check:providers` interroge en direct les métadonnées des fournisseurs.
 
-La compilation copie uniquement les sept fichiers de l’interface dans `public/`. L’API se trouve sous `/api/zap`. Les tests et la vérification de syntaxe précèdent la publication.
+La compilation copie uniquement les huit fichiers de l’interface dans `public/`. L’API se trouve sous `/api/xelbox`. Les tests et la vérification de syntaxe précèdent la publication.
 
 ## Configuration de la préproduction
 
