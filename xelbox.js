@@ -1,6 +1,31 @@
 'use strict';
 (function(){
 const $=id=>document.getElementById(id);
+const intro=$('intro');
+let introTimer, introActive=false;
+function closeIntro(){
+  if(!introActive)return;
+  clearTimeout(introTimer);introActive=false;intro.hidden=true;
+  document.body.classList.remove('intro-open');
+  document.querySelector('header').removeAttribute('inert');
+  document.querySelector('main').removeAttribute('inert');
+  if(document.activeElement===$('skipIntro'))$('brand').focus({preventScroll:true});
+}
+function showIntro(){
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  try{if(sessionStorage.getItem('xelbox.intro.v1'))return;sessionStorage.setItem('xelbox.intro.v1','1')}catch{}
+  introActive=true;intro.hidden=false;document.body.classList.add('intro-open');
+  document.querySelector('header').setAttribute('inert','');
+  document.querySelector('main').setAttribute('inert','');
+  $('skipIntro').focus({preventScroll:true});
+  introTimer=setTimeout(closeIntro,2400);
+}
+$('skipIntro').onclick=closeIntro;
+$('creditsToggle').onclick=()=>{
+  const panel=$('creditsPanel');panel.hidden=!panel.hidden;
+  $('creditsToggle').setAttribute('aria-expanded',String(!panel.hidden));
+};
+showIntro();
 const titles={movie:'Films du moment',tv:'Séries à découvrir',anime:'Animes de la semaine'};
 const visual=row=>row.poster||row.backdrop;
 const viewer=player(api,lost);
@@ -127,7 +152,7 @@ async function shelf(kind,box){
   track.append(element('p','omegaHelp','Chargement…'));
   try{
     const {items,stored}=await api('trends',null,{kind});
-    if(stored)$('notice').textContent='Dernière sélection Omega disponible';
+    if(stored)$('notice').textContent='Dernière sélection enregistrée';
     track.textContent='';
     if(kind==='movie'){
       featured=items.find(x=>x.backdrop)||items[0];
@@ -173,6 +198,7 @@ async function check(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 window.addEventListener('pageshow',check);
 document.addEventListener('keydown',e=>{
+  if(introActive){if(e.key==='Escape'||e.key==='Enter'||e.keyCode===10009||e.keyCode===461){e.preventDefault();closeIntro()}else if(e.key==='Tab'||/^Arrow/.test(e.key||'')){e.preventDefault();$('skipIntro').focus()}return}
   const modal=!$('viewer').hidden,current=document.activeElement;
   const editing=current.tagName==='INPUT';
   const legacy={13:'Enter',27:'Escape',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown'};

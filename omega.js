@@ -74,7 +74,7 @@ function createExplorer(api,lost,play){
       for(const row of rows){
         const line=node('div','omegaRow');
         const name=node('span','',row.number+' · '+row.title);
-        name.append(node('small','',[row.minutes?row.minutes+' min':'',row.premium?'Premium sur Crunchyroll':'',row.version?'':'Fiche uniquement'].filter(Boolean).join(' · ')));
+        name.append(node('small','',[row.minutes?row.minutes+' min':'',row.premium?'Accès premium chez le fournisseur':'',row.version?'':'Fiche uniquement'].filter(Boolean).join(' · ')));
         line.append(name);
         if(row.version)line.append(button('Lire · '+row.version,e=>play({...row,kind:'episode',title:title+' · '+row.title},e.currentTarget),'main'));
         else line.tabIndex=-1;
@@ -101,7 +101,7 @@ function createExplorer(api,lost,play){
       failure(e,id,()=>info(row,origin));
     }
     const desc=node('div'),meta=[label[kind],item.year,item.minutes?item.minutes+' min':'',
-      ...(item.genres||[]),mal?'MyAnimeList':kind==='anime'?'Crunchyroll':'TMDB'].filter(Boolean);
+      ...(item.genres||[])].filter(Boolean);
     desc.append(node('p','eyebrow',meta.join(' · ')),node('h2','',item.title),
       node('p','summary',item.overview||'Aucun résumé fourni pour ce titre.'));
     if(item.version)desc.append(button('Lire · '+item.version,e=>play(item,e.currentTarget),'main'));

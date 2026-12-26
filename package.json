@@ -1,9 +1,11 @@
 {
   "name": "xelbox",
-  "version": "6.1.0",
+  "version": "6.2.0",
   "private": true,
   "type": "module",
-  "engines": { "node": "24.x" },
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/dev.mjs",
@@ -12,5 +14,7 @@
     "check:providers": "node scripts/check-omega.mjs",
     "trends": "node scripts/refresh-trends.mjs"
   },
-  "dependencies": { "@vercel/blob": "3.0.1" }
+  "dependencies": {
+    "@vercel/blob": "3.0.1"
+  }
 }
