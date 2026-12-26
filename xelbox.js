@@ -13,12 +13,12 @@ function closeIntro(){
 }
 function showIntro(){
   if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  try{if(sessionStorage.getItem('xelbox.intro.v1'))return;sessionStorage.setItem('xelbox.intro.v1','1')}catch{}
+  try{if(sessionStorage.getItem('xelbox.intro.v2'))return;sessionStorage.setItem('xelbox.intro.v2','1')}catch{}
   introActive=true;intro.hidden=false;document.body.classList.add('intro-open');
   document.querySelector('header').setAttribute('inert','');
   document.querySelector('main').setAttribute('inert','');
   $('skipIntro').focus({preventScroll:true});
-  introTimer=setTimeout(closeIntro,2400);
+  introTimer=setTimeout(closeIntro,2950);
 }
 $('skipIntro').onclick=closeIntro;
 $('creditsToggle').onclick=()=>{
