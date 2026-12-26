@@ -123,7 +123,13 @@ async function open(showFree=false){
   try{JSON.parse(sessionStorage.getItem('zap-favs')||'[]').forEach(x=>saved.add(x))}catch{}
   for(const x of items)x.key=norm([x.code,x.title,x.subtitle,x.credit,...x.aliases].join(' '));
   $('gate').hidden=true;$('library').hidden=false;$('identity').hidden=true;$('tools').hidden=false;
-  render();mode(showFree);if(!showFree){$('tabs').firstChild.focus({preventScroll:true});window.scrollTo(0,0)}
+  render();mode(showFree);
+  if(!showFree){
+    if(result.omega&&new URLSearchParams(location.search).get('vue')==='explorer'){
+      $('omegaSource').click();$('omegaSource').focus({preventScroll:true});
+    }else $('tabs').firstChild.focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
   clearInterval(sessionTimer);sessionTimer=setInterval(check,30000);
 }
 function problem(e){
@@ -195,7 +201,7 @@ async function signIn(){
   const token=burnFragment();
   const q=new URLSearchParams(location.search);
   if(token){explorer.leave();partner.local();cancel();discovery.hide()}
-  const personal=token||q.get('vue')==='sayuri';
+  const personal=token||['sayuri','explorer'].includes(q.get('vue'));
   try{if(token)await api('/link',{token});await open(!personal)}
   catch(e){gate(e.status===401&&!token?'':problem(e),!personal)}
 }

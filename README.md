@@ -1,10 +1,12 @@
 # ZAP V6 avec Sayuri
 
-La V5 reste en production. Cette branche inclut deux intégrations indépendantes. Explorer a été testé avec les réponses réelles d’OmegaTech. HeiwaStream utilise encore des simulations. Son profil partenaire, les autorisations pour le domaine et la lecture de Blue Lock via ce partenaire restent à vérifier.
+ZAP V6 inclut deux intégrations indépendantes. Explorer a été testé avec les réponses réelles d’OmegaTech. HeiwaStream utilise encore des simulations. Son profil partenaire, les autorisations pour le domaine et la lecture de Blue Lock via ce partenaire restent à vérifier.
 
 ## Explorer avec OmegaTech
 
-Pour les essais, définir `ZAP_OMEGA=1` dans l’environnement du serveur Sayuri, reconstruire et installer ZAP comme décrit dans la section Exploitation puis redémarrer le processus. Après connexion, ouvrir **Ma collection → Explorer**. Aucun profil HeiwaStream ni clé OmegaTech n’est nécessaire. Sans cette variable, le bouton et les routes OmegaTech sont désactivés.
+Lancer `ZAP_OMEGA=1 npm run build` pour inclure le marqueur privé `worker/omega.enabled` dans la compilation, puis installer le dossier produit comme décrit dans la section Exploitation. Au démarrage, la variable serveur `ZAP_OMEGA` a priorité sur le marqueur. La valeur `1` active Explorer, `0` le désactive. Sans variable ni marqueur, la fonction reste désactivée.
+
+Après connexion, ouvrir **Ma collection → Explorer** ou suivre le [lien direct](https://zap-rdc.apps.bot-hosting.cloud/?vue=explorer). Ce lien conserve le contrôle d’accès Sayuri. Aucun profil HeiwaStream ni clé OmegaTech n’est nécessaire.
 
 - **Films et séries** proposent les tendances, la recherche par titre et les fiches avec durée ou nombre d’épisodes par saison.
 - **Animes** affiche un classement hebdomadaire et donne accès aux saisons et épisodes avec leur indication Premium quand elle est disponible. Pour Blue Lock, le film Episode Nagi est séparé des deux saisons.

@@ -1,10 +1,14 @@
 import {createServer} from 'node:http';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import {createAccess} from './access.mjs';
 import {createOmega,freeEdition} from './omega.mjs';
 import {loadHeiwa} from './heiwa.mjs';
 import {listing,allowed} from './providers.mjs';
 
+// A packaged flag supports isolated Sayuri workers whose launcher filters the environment.
+const omegaEnabled=()=>process.env.ZAP_OMEGA===undefined
+  ?existsSync(new URL('./omega.enabled',import.meta.url))
+  :process.env.ZAP_OMEGA==='1';
 const session='__Host-zap', pairing='__Host-zap-device';
 const cookie=(name,value,seconds)=>name+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+seconds;
 const read=(req,name)=>(req.headers.cookie||'').split(/; */).find(c=>c.startsWith(name+'='))?.slice(name.length+1);
@@ -24,7 +28,7 @@ async function body(req) {
   } catch {}
   throw error(400,'json');
 }
-export function createZap({origin,database,load,now=Date.now,partner=loadHeiwa(database),omega=process.env.ZAP_OMEGA==='1'?createOmega():null}) {
+export function createZap({origin,database,load,now=Date.now,partner=loadHeiwa(database),omega=omegaEnabled()?createOmega():null}) {
   const canonical=new URL(origin);
   if(canonical.protocol!=='https:' || canonical.origin!==origin) throw Error('Invalid ZAP origin');
   const assets=new Map(Object.entries(types).map(([file,type])=>['/'+file,{
@@ -62,7 +66,7 @@ export function createZap({origin,database,load,now=Date.now,partner=loadHeiwa(d
       res.end(JSON.stringify(data));
     };
     if(req.headers.host!==canonical.host || url.origin!==origin) return json({error:'host'},421);
-    if(path==='/api/health' && method==='GET') return json({service:'zap',version:6});
+    if(path==='/api/health' && method==='GET') return json({service:'zap',version:6,omega:!!omega});
     const asset=assets.get(path==='/'?'/index.html':path);
     if(asset && (method==='GET'||method==='HEAD')) {
       res.setHeader('Content-Type',asset.type+'; charset=utf-8');
