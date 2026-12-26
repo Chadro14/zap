@@ -195,3 +195,41 @@ footer{border-top:1px solid #ffffff1f;padding-top:20px;margin-top:32px}
  #heiwaEdits .episode span{min-width:54px}
  #heiwaFrame{width:100%}
 }
+
+/* Explorer */
+#omegaPane{padding-bottom:30px}
+#omegaPane .filters{padding-top:0;justify-content:space-between}
+#omegaGo{min-height:44px;font-size:15px;padding:10px 22px}
+.omegaHelp,#omegaCount,#omegaStatus,.omegaRow small{color:var(--muted);font-size:15px}
+#omegaStatus:not(:empty){padding:20px 0}
+#omegaHome,#omegaDetail,.omegaCredits{margin-top:26px}
+#omegaItems{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,42vw),1fr));gap:24px 18px}
+.omegaCard{display:block;text-align:left;min-width:0;border-radius:12px;align-self:start}
+.omegaPoster,.omegaPlaceholder{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;display:block;background:#1e2630}
+.omegaPlaceholder{display:grid;place-items:center;background:linear-gradient(140deg,#273633,#102329);color:var(--lime);font-size:42px;font-weight:900}
+.omegaCard:hover{transform:translateY(-3px)}
+.omegaCard .caption{white-space:normal;line-height:1.25;overflow-wrap:anywhere}
+.omegaSuggestion{grid-column:span 2;min-height:72px;text-align:left;justify-content:flex-start;gap:18px;border-radius:12px;background:#182026;padding:12px}
+.omegaSuggestion strong{color:var(--lime);font-style:italic;font-size:22px}
+#omegaInfo{display:grid;grid-template-columns:minmax(92px,145px) minmax(0,1fr);align-items:center;gap:24px;margin:26px 0}
+#omegaInfo h2{overflow-wrap:anywhere;margin:12px 0}
+#omegaDetail a{display:inline-flex;align-items:center;text-align:center;justify-content:center;text-decoration:none}
+#omegaDetail a:hover,.omegaSuggestion:hover{box-shadow:0 0 0 2px var(--lime)}
+#omegaDetail a.main{border-radius:30px}
+#omegaSeasons button{max-width:100%;overflow-wrap:anywhere}
+.omegaRow{padding:14px 0;border-top:1px solid #ffffff26;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.omegaRow span{overflow-wrap:anywhere}
+.omegaRow a{flex-shrink:0;font-size:14px}
+.omegaRow small{display:block;margin-top:3px}
+.omegaCredits img{vertical-align:middle}
+@media(max-width:740px){
+ #omegaPane .filters{gap:8px}#omegaGo{font-size:13px;min-height:38px;padding:7px 12px}
+ #omegaItems{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 12px}
+ #omegaInfo{grid-template-columns:1fr;gap:15px}#omegaInfo>.omegaPoster{max-width:105px}
+ #omegaInfo>.omegaPlaceholder{display:none}
+ #omegaInfo .buttons{gap:9px}
+ .omegaRow a,#omegaDetail .main,#omegaDetail .quiet{font-size:14px;padding:9px 12px}
+ .omegaRow small,.omegaHelp,#omegaStatus,.omegaCredits{font-size:13px}
+}
+#omegaDetail a.external:after{content:"";margin-left:10px;width:10px;height:10px;background:linear-gradient(135deg,transparent 43%,currentColor 44%,currentColor 55%,transparent 56%);border-top:2px solid;border-right:2px solid;box-sizing:border-box}
+#omegaPane>.omegaHelp{margin-top:6px}

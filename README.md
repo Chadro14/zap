@@ -1,6 +1,18 @@
 # ZAP V6 avec Sayuri
 
-Cette branche prépare l’intégration de HeiwaStream. Le test local utilise des réponses simulées. Le profil partenaire réel, les autorisations pour le domaine et la lecture de Blue Lock n’ont pas encore été vérifiés. La V5 reste en production.
+La V5 reste en production. Cette branche inclut deux intégrations indépendantes. Explorer a été testé avec les réponses réelles d’OmegaTech. HeiwaStream utilise encore des simulations. Son profil partenaire, les autorisations pour le domaine et la lecture de Blue Lock via ce partenaire restent à vérifier.
+
+## Explorer avec OmegaTech
+
+Pour les essais, définir `ZAP_OMEGA=1` dans l’environnement du serveur Sayuri, reconstruire et installer ZAP comme décrit dans la section Exploitation puis redémarrer le processus. Après connexion, ouvrir **Ma collection → Explorer**. Aucun profil HeiwaStream ni clé OmegaTech n’est nécessaire. Sans cette variable, le bouton et les routes OmegaTech sont désactivés.
+
+- **Films et séries** proposent les tendances, la recherche par titre et les fiches avec durée ou nombre d’épisodes par saison.
+- **Animes** affiche un classement hebdomadaire et donne accès aux saisons et épisodes avec leur indication Premium quand elle est disponible. Pour Blue Lock, le film Episode Nagi est séparé des deux saisons.
+- **Lecture** renvoie aux éditions de ZAP déjà vérifiées ou à la fiche du diffuseur. Une fiche seule ne garantit ni la lecture gratuite ni la disponibilité en VF ou VOSTFR. Pour les films, le bouton de lecture nécessite une correspondance avec un MP4 d’archive déjà sélectionné dans Sayuri. Le lecteur effectue ses contrôles habituels.
+
+Lancer `node scripts/check-omega.mjs` pour tester les services de catalogue en direct ou `node scripts/check-omega.mjs ../SAYURI-v2` pour inclure la correspondance du film muet Felix in Hollywood avec le numéro 102 de Sayuri. Ces tests ne téléchargent aucune vidéo. `npm test` fonctionne hors ligne avec des données simulées.
+
+Avant ouverture aux abonnés, vérifier les [conditions commerciales de TMDB](https://developer.themoviedb.org/docs/faq) et les autorisations des fournisseurs. Les sources et les données échangées sont décrites dans [SOURCES.md](SOURCES.md).
 
 ## Catalogue partenaire
 

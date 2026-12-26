@@ -1,13 +1,14 @@
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {createAccess} from './access.mjs';
+import {createOmega,freeEdition} from './omega.mjs';
 import {loadHeiwa} from './heiwa.mjs';
 import {listing,allowed} from './providers.mjs';
 
 const session='__Host-zap', pairing='__Host-zap-device';
 const cookie=(name,value,seconds)=>name+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+seconds;
 const read=(req,name)=>(req.headers.cookie||'').split(/; */).find(c=>c.startsWith(name+'='))?.slice(name.length+1);
-const types={'heiwa.js':'text/javascript','free.json':'application/json','free.js':'text/javascript','index.html':'text/html','zap.js':'text/javascript','lecteur.js':'text/javascript','style.css':'text/css','cinema.svg':'image/svg+xml'};
+const types={'omega.js':'text/javascript','tmdb.svg':'image/svg+xml','heiwa.js':'text/javascript','free.json':'application/json','free.js':'text/javascript','index.html':'text/html','zap.js':'text/javascript','lecteur.js':'text/javascript','style.css':'text/css','cinema.svg':'image/svg+xml'};
 const policy="default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; img-src 'self' https://i.ytimg.com https://thumb.wikimedia.org https://upload.wikimedia.org https://archive.org https://*.archive.org; media-src https://upload.wikimedia.org https://archive.org https://*.archive.org";
 const error=(status,code)=>Object.assign(new Error(code),{status,code});
 async function body(req) {
@@ -23,12 +24,14 @@ async function body(req) {
   } catch {}
   throw error(400,'json');
 }
-export function createZap({origin,database,load,now=Date.now,partner=loadHeiwa(database)}) {
+export function createZap({origin,database,load,now=Date.now,partner=loadHeiwa(database),omega=process.env.ZAP_OMEGA==='1'?createOmega():null}) {
   const canonical=new URL(origin);
   if(canonical.protocol!=='https:' || canonical.origin!==origin) throw Error('Invalid ZAP origin');
   const assets=new Map(Object.entries(types).map(([file,type])=>['/'+file,{
     type,bytes:readFileSync(new URL('../'+file,import.meta.url))}]));
-  const csp=partner?policy.replace('frame-src ', 'frame-src '+partner.frameOrigin+' ').replace("img-src 'self'", "img-src 'self' https://image.tmdb.org"):policy;
+  const publicList=omega?JSON.parse(assets.get('/free.json').bytes.toString('utf8')):[];
+  let csp=partner?policy.replace('frame-src ', 'frame-src '+partner.frameOrigin+' '):policy;
+  if(omega||partner)csp=csp.replace("img-src 'self'", "img-src 'self' https://image.tmdb.org");
   const access=createAccess({database,now});
   let library, loading;
   const getLibrary=async()=>{
@@ -104,7 +107,27 @@ export function createZap({origin,database,load,now=Date.now,partner=loadHeiwa(d
     if(path==='/api/catalogue') {
       const {items}=await getLibrary();
       if(!access.check(sid)) throw error(401,'login');
-      return json({count:items.length,items,heiwa:!!partner});
+      return json({count:items.length,items,heiwa:!!partner,omega:!!omega});
+    }
+    if(omega&&path.startsWith('/api/omega/')){
+      rate('omega:'+device.account,40);
+      const kind=url.searchParams.get('kind'),id=url.searchParams.get('id');
+      let result;
+      if(path==='/api/omega/search'){
+        result=await omega.search(kind,url.searchParams.get('q')||'');
+      }else if(path==='/api/omega/detail'){
+        const data=await omega.detail(kind,id);
+        let localId=null;
+        if(kind==='movie'&&access.check(sid)){
+          const {byId}=await getLibrary();
+          localId=await omega.edition(data,byId).catch(()=>null);
+        }
+        result={...data,localId,free:freeEdition(data,publicList)};
+      }else if(path==='/api/omega/episodes'){
+        result=await omega.episodes(id);
+      }else throw error(404,'missing');
+      if(!access.check(sid))throw error(401,'login');
+      return json(result);
     }
     if(partner&&path.startsWith('/api/heiwa/')){
       const params=url.searchParams;

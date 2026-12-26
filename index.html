@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#090d10">
 <title>ZAP V6 · Animes et films</title>
 <link rel="stylesheet" href="/style.css">
-<script src="/lecteur.js" defer></script><script src="/free.js" defer></script><script src="/heiwa.js" defer></script><script src="/zap.js" defer></script>
+<script src="/lecteur.js" defer></script><script src="/free.js" defer></script><script src="/omega.js" defer></script><script src="/heiwa.js" defer></script><script src="/zap.js" defer></script>
 </head>
 <body>
 <header>
@@ -67,6 +67,7 @@
 <section id="library" hidden>
 <nav id="sources" aria-label="Catalogues" hidden>
 <button id="localSource" aria-pressed="true">Ma collection</button>
+<button id="omegaSource" aria-pressed="false" hidden>Explorer</button>
 <button id="heiwaSource" aria-pressed="false">HeiwaStream</button>
 </nav>
 <div id="localPane">
@@ -75,6 +76,30 @@
 <div id="grid"></div>
 <p id="empty" hidden>Aucun titre ici. Essaie une autre recherche ou un autre filtre.</p>
 <button id="more" class="quiet" hidden>Afficher la suite</button>
+</div>
+<div id="omegaPane" hidden>
+  <div class="filters">
+    <nav id="omegaKinds" aria-label="Rechercher dans"><button data-type="movie">Films</button><button data-type="tv">Séries</button><button data-type="anime">Animes</button></nav>
+    <button class="main" id="omegaGo">Rechercher</button>
+  </div>
+  <p class="omegaHelp">Saisis un titre dans la barre de recherche. Les fiches indiquent où regarder chaque titre.</p>
+  <div id="omegaHome">
+    <div class="heading"><h2 id="omegaHeading">Tendances</h2><span id="omegaCount"></span></div>
+    <div id="omegaItems"></div>
+  </div>
+  <div id="omegaDetail" hidden>
+    <button class="quiet" id="omegaBack">← Résultats</button>
+    <div id="omegaInfo"></div>
+    <nav id="omegaSeasons" aria-label="Saisons et films"></nav>
+    <div id="omegaEpisodes" aria-live="polite"></div>
+  </div>
+  <p id="omegaStatus" role="status"></p>
+  <button class="quiet" id="omegaRetry" hidden>Réessayer</button>
+  <footer class="omegaCredits">
+    <strong>Crédits</strong> · OmegaTech, Crunchyroll, AniTrendz, Internet Archive et
+    <a href="https://www.themoviedb.org/" rel="noreferrer" target="_blank"><img src="/tmdb.svg" width="84" alt="TMDB"></a>
+    <br>This product uses the TMDB API but is not endorsed or certified by TMDB.
+  </footer>
 </div>
 <div id="heiwaPane" hidden>
   <div class="filters">
