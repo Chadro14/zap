@@ -19,3 +19,7 @@ L’inventaire initial de `worker/editions.mjs` est vide. Chaque entrée nécess
 L’audit humain doit contrôler le contenu complet et son audio, la licence et son périmètre, le territoire, la durée de validité et la lecture sur les appareils cibles. Consigner la vérification dans un dossier privé. Ne jamais y substituer une simple requête HTTP. Le manifeste versionné ne contient que des références non confidentielles. Pour chaque lecture, xelbox exige un test de moins de 24 heures et revalide le type MIME, le poids, l’identifiant de version HTTP et la prise en charge des requêtes par plages. Un échec bloque la lecture.
 
 Les essais automatisés utilisent des données fictives et ne contribuent pas au nombre réel de vidéos vérifiées.
+
+## TV & Sport
+
+Sélection éditoriale issue du catalogue public OmegaTech IPTV (action channels, contrôlé le 26 décembre 2026). Les fiches ne sont pas des licences de retransmission. Le répertoire est une liste locale et légère de liens vers les sites officiels des diffuseurs ; aucun manifeste IPTV, lecteur externe ou flux vidéo n’est embarqué. Disponibilité et conditions d’abonnement à vérifier chez chaque diffuseur. Les liens CANAL+ sont ceux de son offre officielle en RDC. Aucun nouveau fournisseur de lecture n’est activé.

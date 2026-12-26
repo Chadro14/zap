@@ -54,9 +54,9 @@ function mode(screen){
   cancel();say('');$('password').value='';$('tvCode').value='';$('reset').hidden=true;
   if(!$('viewer').hidden)viewer.close();
   explorer.leave();
-  for(const id of ['gate','home','library'])$(id).hidden=screen!==id;
-  $('tools').hidden=screen!=='library';$('jump').hidden=screen!=='home';
-  $('switch').hidden=screen!=='home';labelsForUser();window.scrollTo(0,0);
+  for(const id of ['gate','home','library','live'])$(id).hidden=screen!==id;
+  $('tools').hidden=screen!=='library';$('jump').hidden=screen!=='home'&&screen!=='live';
+  $('switch').hidden=screen!=='home'&&screen!=='live';labelsForUser();window.scrollTo(0,0);
 }
 function toggle(value){
   register=value;
@@ -180,11 +180,24 @@ async function shelf(kind,box){
 }
 for(const b of $('jump').children){
   const kind=b.dataset.k;
+  if(kind==='live'){b.onclick=()=>{mode('live');$('liveFilters').querySelector('[aria-pressed=true]').focus({preventScroll:true})};continue;}
   const box=element('section','shelf');$('sections').append(box);
-  b.onclick=()=>{box.scrollIntoView({block:'start'});const first=box.querySelector('button');if(first)first.focus({preventScroll:true})};
+  b.onclick=()=>{if($('home').hidden)home();box.scrollIntoView({block:'start'});const first=box.querySelector('button');if(first)first.focus({preventScroll:true})};
   shelf(kind,box);
 }
 
+for (const button of $('liveFilters').children) {
+  button.onclick=()=>{
+    const filter=button.dataset.filter;
+    let count=0;
+    for(const card of $('liveItems').children){
+      const matches=filter==='all'||card.dataset.region===filter||(filter==='sport'&&card.dataset.sport==='true')||(filter==='canal'&&card.dataset.canal==='true');
+      card.hidden=!matches;if(matches)count++;
+    }
+    for(const candidate of $('liveFilters').children)candidate.setAttribute('aria-pressed',String(candidate===button));
+    $('liveCount').textContent=count+' chaîne'+(count!==1?'s':'');
+  };
+}
 async function check(){
   const before=user;
   try{

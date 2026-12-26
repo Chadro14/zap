@@ -23,6 +23,7 @@
   <button data-k="movie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 12h4M17 12h4"/></svg>Films</button>
   <button data-k="tv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-3-3v3"/></svg>Séries</button>
   <button data-k="anime"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 6.3L21 12l-6.3 2.7L12 21l-2.7-6.3L3 12l6.3-2.7Z"/></svg>Animes</button>
+  <button data-k="live"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><path d="m10 9 5 3-5 3Z" fill="currentColor" stroke="none"/></svg>TV &amp; Sport</button>
 </nav>
 <div id="tools" hidden>
 <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="search" placeholder="Rechercher un titre…" aria-label="Rechercher"></label>
@@ -44,6 +45,193 @@
   <p id="notice" role="status"></p>
   <div id="sections"></div>
 </div>
+</section>
+<section id="live" aria-label="Catalogue TV et Sport" hidden>
+  <div class="tv-hero">
+    <p class="eyebrow">xelbox · Télévision</p>
+    <h1>TV &amp; Sport</h1>
+    <p>Retrouve les chaînes de télévision, les actualités et le sport. Choisis une chaîne pour accéder à son diffuseur officiel.</p>
+    <p class="tv-info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.1"/></svg> Répertoire de chaînes : la lecture se fait sur le site du diffuseur. Disponibilité en RDC et abonnements selon les offres. Aucun flux n’est retransmis ici.</p>
+  </div>
+  <nav id="liveFilters" aria-label="Filtrer les chaînes">
+    <button aria-pressed="true" data-filter="all">Toutes</button>
+    <button aria-pressed="false" data-filter="congo">Congo</button>
+    <button aria-pressed="false" data-filter="europe">Europe</button>
+    <button aria-pressed="false" data-filter="america">Amériques</button>
+    <button aria-pressed="false" data-filter="sport">Sport</button>
+    <button aria-pressed="false" data-filter="canal">Canal+</button>
+  </nav>
+  <div class="tv-list-heading"><h2>Chaînes sélectionnées</h2><span id="liveCount" aria-live="polite">42 chaînes</span></div>
+  <div id="liveItems">
+<article class="tv-card" data-region="congo" data-sport="false" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">TV</span><h3>Télé 50</h3></div>
+  <div class="tv-meta"><span>RDC · Généraliste</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://tele50.cd/" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="congo" data-sport="false" data-canal="true">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">TV</span><h3>Maboke TV</h3></div>
+  <div class="tv-meta"><span>Congo-Brazzaville · Divertissement</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://www.canalplus.com/cd/chaines/maboke-tv" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="false" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">TV</span><h3>France 24</h3></div>
+  <div class="tv-meta"><span>France · Actualités</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://www.france24.com/" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="false" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">TV</span><h3>Euronews français</h3></div>
+  <div class="tv-meta"><span>France · Actualités</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://fr.euronews.com/" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="false" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">TV</span><h3>ARTE</h3></div>
+  <div class="tv-meta"><span>France · Divertissement</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://www.arte.tv/" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="false" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">TV</span><h3>TV5MONDE</h3></div>
+  <div class="tv-meta"><span>France · Généraliste</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://www.tv5monde.com/" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="false" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">TV</span><h3>BBC News</h3></div>
+  <div class="tv-meta"><span>Royaume-Uni · Actualités</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://www.bbc.co.uk/tv/bbcnews" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="false" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">TV</span><h3>DW</h3></div>
+  <div class="tv-meta"><span>Allemagne · Actualités</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://www.dw.com/" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="america" data-sport="false" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">TV</span><h3>ABC News Live</h3></div>
+  <div class="tv-meta"><span>États-Unis · Actualités</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://abcnews.go.com/Live" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="america" data-sport="false" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">TV</span><h3>CBS News 24/7</h3></div>
+  <div class="tv-meta"><span>États-Unis · Actualités</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://www.cbsnews.com/" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="america" data-sport="false" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">TV</span><h3>NBC News NOW</h3></div>
+  <div class="tv-meta"><span>États-Unis · Actualités</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://www.nbcnews.com/now" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="america" data-sport="false" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">TV</span><h3>PBS</h3></div>
+  <div class="tv-meta"><span>États-Unis · Éducation</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://www.pbs.org/" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="america" data-sport="false" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">TV</span><h3>CNN Headlines</h3></div>
+  <div class="tv-meta"><span>États-Unis · Actualités</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://edition.cnn.com/videos/fast/cnn-headlines" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="america" data-sport="false" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">TV</span><h3>USA TODAY</h3></div>
+  <div class="tv-meta"><span>États-Unis · Actualités</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://www.usatoday.com/" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="america" data-sport="false" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">TV</span><h3>Fox Weather</h3></div>
+  <div class="tv-meta"><span>États-Unis · Météo</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://www.foxweather.com/" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="america" data-sport="false" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">TV</span><h3>Scripps News</h3></div>
+  <div class="tv-meta"><span>États-Unis · Actualités</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://scrippsnews.com/" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="false" data-canal="true">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">TV</span><h3>Canal+</h3></div>
+  <div class="tv-meta"><span>France · Divertissement</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://www.canalplus.com/cd/" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="false" data-canal="true">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">TV</span><h3>Canal+ Cinémas</h3></div>
+  <div class="tv-meta"><span>France · Cinéma</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://www.canalplus.com/cd/" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="false" data-canal="true">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">TV</span><h3>Canal+ Box Office</h3></div>
+  <div class="tv-meta"><span>France · Cinéma</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://www.canalplus.com/cd/" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="true" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>FIFA+</h3></div>
+  <div class="tv-meta"><span>Royaume-Uni · Sport</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://www.plus.fifa.com/" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="america" data-sport="true" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>CBS Sports Golazo</h3></div>
+  <div class="tv-meta"><span>États-Unis · Sport</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://www.cbssports.com/promotions/cbs-sports-golazo-network-how-to-watch-live-stream-a-24-hour-streaming-soccer-channel-online/" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="america" data-sport="true" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>CBS Sports HQ</h3></div>
+  <div class="tv-meta"><span>États-Unis · Sport</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://www.cbssports.com/" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="america" data-sport="true" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>beIN SPORTS XTRA</h3></div>
+  <div class="tv-meta"><span>États-Unis · Sport</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://www.beinsportsxtra.com/" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="true" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>Olympic Channel</h3></div>
+  <div class="tv-meta"><span>Espagne · Sport</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://olympics.com/" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="true" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>L’Équipe</h3></div>
+  <div class="tv-meta"><span>France · Sport</span><p>Accès externe · disponibilité à vérifier</p><a class="quiet tv-link" href="https://www.lequipe.fr/lachainelequipe/" target="_blank" rel="noopener noreferrer">Ouvrir le site officiel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="true" data-canal="true">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>Canal+ Sport</h3></div>
+  <div class="tv-meta"><span>France · Sport</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://www.canalplus.com/cd/sport/" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="true" data-canal="true">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>Canal+ Foot</h3></div>
+  <div class="tv-meta"><span>France · Sport</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://www.canalplus.com/cd/sport/" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="true" data-canal="true">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>Canal+ Sport 1</h3></div>
+  <div class="tv-meta"><span>France · Sport</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://www.canalplus.com/cd/sport/" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="true" data-canal="true">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>Canal+ Sport 2</h3></div>
+  <div class="tv-meta"><span>France · Sport</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://www.canalplus.com/cd/sport/" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="true" data-canal="true">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>Canal+ Sport 3</h3></div>
+  <div class="tv-meta"><span>France · Sport</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://www.canalplus.com/cd/sport/" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="true" data-canal="true">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>Canal+ Sport 4</h3></div>
+  <div class="tv-meta"><span>France · Sport</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://www.canalplus.com/cd/sport/" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="true" data-canal="true">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>Canal+ Sport 5</h3></div>
+  <div class="tv-meta"><span>France · Sport</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://www.canalplus.com/cd/sport/" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="true" data-canal="true">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>Canal+ Sport 6</h3></div>
+  <div class="tv-meta"><span>France · Sport</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://www.canalplus.com/cd/sport/" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="true" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>Eurosport 1</h3></div>
+  <div class="tv-meta"><span>France · Sport</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://www.eurosport.fr/" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="europe" data-sport="true" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>Eurosport 2</h3></div>
+  <div class="tv-meta"><span>France · Sport</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://www.eurosport.fr/" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="america" data-sport="true" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>ESPN</h3></div>
+  <div class="tv-meta"><span>États-Unis · Sport</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://espn.com/" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="america" data-sport="true" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>ESPN 2</h3></div>
+  <div class="tv-meta"><span>États-Unis · Sport</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://espn.com/" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="america" data-sport="true" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>beIN Sports USA</h3></div>
+  <div class="tv-meta"><span>États-Unis · Sport</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://www.beinsports.com/us/" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="america" data-sport="true" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>Fox Sports 1</h3></div>
+  <div class="tv-meta"><span>États-Unis · Sport</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://www.foxsports.com/" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="america" data-sport="true" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>Fox Sports 2</h3></div>
+  <div class="tv-meta"><span>États-Unis · Sport</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://www.foxsports.com/" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="america" data-sport="true" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>NBA TV</h3></div>
+  <div class="tv-meta"><span>États-Unis · Sport</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://www.nba.com/nba_tv/" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+<article class="tv-card" data-region="america" data-sport="true" data-canal="false">
+  <div class="tv-art"><span class="tv-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="13" rx="2.8"/><path d="M8.5 21h7m-3.5-3v3"/><path d="m10 8 5 3.5-5 3.5Z" fill="currentColor" stroke="none"/></svg></span><span class="tv-stamp">SPORT</span><h3>NFL Network</h3></div>
+  <div class="tv-meta"><span>États-Unis · Sport</span><p>Offre officielle · abonnement possible</p><a class="quiet tv-link" href="https://www.nfl.com/network" target="_blank" rel="noopener noreferrer">Voir l’offre officielle <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
+</article>
+  </div>
 </section>
 <section id="gate" hidden>
 <div class="welcome">
@@ -104,7 +292,7 @@
   </div>
   <section id="creditsPanel" aria-labelledby="creditsHeading" hidden>
     <h2 id="creditsHeading">À propos de xelbox</h2>
-    <p>Les informations du catalogue proviennent de OmegaTech, Crunchyroll, AniTrendz, MyAnimeList et TMDB.</p>
+    <p>Les informations du catalogue proviennent de OmegaTech, Crunchyroll, AniTrendz, MyAnimeList et TMDB. Le répertoire TV et Sport utilise les métadonnées IPTV d’OmegaTech ; les chaînes sont accessibles via leurs diffuseurs respectifs.</p>
     <p class="attribution"><a href="https://www.themoviedb.org/" rel="noreferrer" target="_blank"><img src="/tmdb.svg" width="84" alt="TMDB"></a>
     This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
   </section>
