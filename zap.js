@@ -6,33 +6,15 @@ function burnFragment(){
   if(location.hash)history.replaceState(null,'','/');
   return t;
 }
-let items=[],matches=[],category=0,pageSize=24,shown=0,pairID=0,expires=0,clock,poll,sessionTimer,logged=false;
+let logged=false,pairID=0,expires=0,clock,poll,sessionTimer,afterLogin=null,featured=null;
 const saved=new Set();
-const discovery=createDiscovery();
-const partner=createPartnerView(api,lost);
-const explorer=createExplorer(api,lost,partner,(localId,b)=>{
-  const row=items.find(x=>x.id===localId);
-  if(row)viewer.open(row,b);
-});
-function mode(publicView){
-  $('switch').hidden=false;
-  $('switch').textContent=publicView?(logged?'Ma collection':'Accès Sayuri'):'Accès gratuit';
-  if(publicView){explorer.leave();partner.local();cancel();discovery.show()}
-  else discovery.hide();
-}
-$('switch').onclick=()=>{
-  const next=!discovery.visible();
-  history.replaceState(null,'',next?'/?vue=gratuit':'/?vue=sayuri');
-  mode(next);
-  if(!next){
-    window.scrollTo(0,0);
-    (logged?$('tabs').firstChild:$('pair')).focus({preventScroll:true});
-  }
-};
-const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
-const tabs=[['Tout',()=>true],['Films',x=>!x.episode],['Animes',x=>x.animation],['Japon',x=>x.japan],['Épisodes',x=>x.episode],['40 min et +',x=>x.seconds>=2400],['Ma liste',x=>saved.has(x.id)]];
+const viewer=player(api,lost,()=>{},saved);
+const explorer=createExplorer(api,lost,(row,button)=>viewer.open(row,button));
+const titles={movie:'Films du moment',tv:'Séries à découvrir',anime:'Animes de la semaine'};
+const visual=(row)=>row.poster||row.backdrop;
+const parts=['movie','tv','anime'];
 function say(s){$('status').textContent=s}
-function el(name,cls,str){const e=document.createElement(name);e.className=cls;if(str)e.textContent=str;return e}
+function element(tag,cls,text=''){const n=document.createElement(tag);n.className=cls;n.textContent=text;return n}
 async function api(path,data){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),31000);
   try {
@@ -48,89 +30,94 @@ function cancel(){
   ++pairID;clearInterval(clock);clearTimeout(poll);
   $('code').textContent='';$('pending').hidden=true;$('login').hidden=false;$('pair').disabled=false;
 }
-function gate(msg,showFree=false){
-  explorer.configure(false);
-  partner.configure(false);
-  cancel();logged=false;clearInterval(sessionTimer);
+
+function mode(screen){
+  cancel();
   if(!$('viewer').hidden)viewer.close();
-  $('gate').hidden=false;$('library').hidden=true;$('identity').hidden=false;$('tools').hidden=true;
-  $('grid').textContent='';$('search').value='';$('credit').textContent='';$('film').textContent='';
-  items=[];matches=[];category=0;saved.clear();say(msg);mode(showFree);if(!showFree)$('pair').focus({preventScroll:true});
+  explorer.leave();
+  for(const id of ['gate','home','library'])$(id).hidden=screen!==id;
+  $('tools').hidden=screen!=='library';$('jump').hidden=screen!=='home';
+  $('switch').hidden=screen!=='home';$('moreInfo').hidden=logged;
+  $('switch').textContent=logged?'Explorer':'Accès Sayuri';
+  window.scrollTo(0,0);
+}
+function gate(msg=''){
+  mode('gate');say(msg);$('pair').focus({preventScroll:true});
 }
 function lost(){
-  if(discovery.visible()){
-    explorer.configure(false);partner.configure(false);clearInterval(sessionTimer);logged=false;
-    $('library').hidden=true;$('tools').hidden=true;$('identity').hidden=false;
-    $('grid').textContent='';$('search').value='';$('gate').hidden=false;
-    items=[];matches=[];category=0;saved.clear();
-    say('Accès expiré. Demande un nouveau lien avec .netflix 5.');
-    $('switch').textContent='Accès Sayuri';
-  }else gate('Accès expiré. Demande un nouveau lien avec .netflix 5.')
+  logged=false;clearInterval(sessionTimer);saved.clear();afterLogin=null;
+  gate('Accès expiré. Demande un nouveau lien à Sayuri.');
 }
-function bookmark(id){
-  if(saved.has(id))saved.delete(id);else saved.add(id);
-  try{sessionStorage.setItem('zap-favs',JSON.stringify([...saved]))}catch{}
-  if(category===tabs.length-1)render();
+function go(kind='movie',item=null){
+  if(!logged){afterLogin={kind,item};gate();return}
+  mode('library');
+  const query=item?.kind==='anime'?item.title.replace(/ S[0-9]+( P[0-9]+)?$/,''):'';
+  explorer.start(kind,query,item);
 }
-const viewer=player(api,lost,bookmark,saved);
-function duration(s){return s<60?s+' s':Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function append(){
-  const more=matches.slice(shown,shown+pageSize);
-  const nodes=document.createDocumentFragment();
-  for(const row of more){
-    const btn=el('button','card'),art=el('span','cover'),img=el('img','');
-    img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
-    img.onerror=()=>{img.hidden=true};img.src=row.poster;
-    art.append(img,el('b','','N° '+row.code));
-    if(row.seconds)art.append(el('em','',duration(row.seconds)));
-    const tag=row.subtitle || (row.japan?'Animation japonaise':row.episode?'Épisode':row.animation?'Animation':row.seconds&&row.seconds<2400?'Court métrage':'Film');
-    btn.append(art,el('span','caption',row.title),el('span','category',tag));
-    btn.title=row.title;btn.onclick=()=>viewer.open(row,btn);nodes.append(btn);
-  }
-  $('grid').append(nodes);shown+=more.length;$('more').hidden=shown===matches.length;
+function home(){
+  afterLogin=null;history.replaceState(null,'','/');mode('home');
 }
-function render(){
-  const term=norm($('search').value);
-  const words=term.split(/\s+/);
-  matches=items.filter(x=>tabs[category][1](x) && (x.id===term || words.every(w=>x.key.includes(w))));
-  if(/^\d+$/.test(term))matches.sort((a,b)=>Number(+b.id===+term)-Number(+a.id===+term));
-  $('section').textContent=term?'Résultats':category?tabs[category][0]:'À découvrir';
-  $('count').textContent=matches.length+(matches.length===1?' titre':' titres');
-  $('grid').textContent='';shown=0;$('empty').hidden=!!matches.length;
-  Array.from($('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===category)));
-  append();
-}
-tabs.forEach(([label],i)=>{
-  const button=el('button','',label);
-  button.onclick=()=>{category=i;render()};$('tabs').append(button);
-});
-$('more').onclick=()=>{const index=shown;append();$('grid').children[index].focus()};
-$('search').oninput=()=>explorer.active()?explorer.input():partner.active()?partner.search():render();
-$('brand').onclick=()=>{if(discovery.visible()){discovery.reset();return}if(logged){explorer.leave();partner.local();category=0;$('search').value='';render();window.scrollTo(0,0)}else $('pair').focus()};
+$('switch').onclick=()=>go();
+$('gateBack').onclick=home;$('brand').onclick=home;
+$('moreInfo').onclick=()=>go();
+$('feature').onclick=()=>go('movie',featured);
+$('search').maxLength=96;
+$('search').oninput=()=>explorer.input();
 $('exit').onclick=async()=>{
-  try{await api('/logout',{});try{sessionStorage.removeItem('zap-favs')}catch{}gate('Tu es déconnecté.')}
-  catch{ $('exit').textContent='Réessayer' }
+  try{await api('/logout',{});logged=false;clearInterval(sessionTimer);saved.clear();home()}
+  catch{$('exit').textContent='Réessayer'}
 };
+const labels={movie:'Film',tv:'Série',anime:'Anime'};
+async function shelf(kind,box){
+  const title=element('h2','',titles[kind]);
+  const head=element('div','heading');
+  const all=element('button','quiet','Explorer →');all.onclick=()=>go(kind);
+  head.append(title,all);
+  const track=element('div','strip');box.replaceChildren(head,track);
+  track.append(element('p','omegaHelp','Chargement…'));
+  try{
+    const {items,stored}=await api('/trends?kind='+kind);
+    if(stored)$('notice').textContent='Dernière sélection Omega disponible';
+    track.textContent='';
+    if(kind==='movie'){
+      featured=items.find(x=>x.backdrop)||items[0];
+      const art=$('artwork');art.onerror=()=>art.hidden=true;
+      if(visual(featured))art.src=featured.backdrop||featured.poster;
+      $('spotTitle').textContent=featured.title;
+      $('spotMeta').textContent=['À la une',featured.year,'Film'].filter(Boolean).join('  ·  ');
+      $('feature').textContent='Voir la fiche';
+    }
+    for(const item of items){
+      const b=element('button','tile');
+      const art=element('span','tileArt',item.title[0]);
+      if(visual(item)){
+        const img=element('img','');img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
+        img.onerror=()=>img.remove();img.src=visual(item);art.append(img);
+      }
+      b.append(art,element('span','caption',item.title),element('span','category',[labels[kind],item.year].filter(Boolean).join(' · ')));
+      b.title=item.title;b.onclick=()=>go(kind,item);track.append(b);
+    }
+  }catch{
+    const retry=element('button','quiet','Réessayer');
+    retry.onclick=()=>shelf(kind,box);track.replaceChildren(retry);
+  }
+}
+for(const b of $('jump').children){
+  const kind=b.dataset.k;
+  const box=element('section','shelf');$('sections').append(box);
+  b.onclick=()=>{box.scrollIntoView({block:'start'});box.querySelector('button')?.focus({preventScroll:true})};
+  shelf(kind,box);
+}
 async function check(){
   if(!logged)return;
   try{await api('/session')}catch(e){if(e.status===401 && logged)lost()}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 window.addEventListener('pageshow',check);
-async function open(showFree=false){
-  const result=await api('/catalogue');
-  cancel();explorer.leave();partner.configure(result.heiwa);explorer.configure(result.omega,result.heiwa);items=result.items;logged=true;
-  try{JSON.parse(sessionStorage.getItem('zap-favs')||'[]').forEach(x=>saved.add(x))}catch{}
-  for(const x of items)x.key=norm([x.code,x.title,x.subtitle,x.credit,...x.aliases].join(' '));
-  $('gate').hidden=true;$('library').hidden=false;$('identity').hidden=true;$('tools').hidden=false;
-  render();mode(showFree);
-  if(!showFree){
-    if(result.omega&&new URLSearchParams(location.search).get('vue')==='explorer'){
-      $('omegaSource').click();$('omegaSource').focus({preventScroll:true});
-    }else $('tabs').firstChild.focus({preventScroll:true});
-    window.scrollTo(0,0);
-  }
+async function open(){
+  await api('/session');logged=true;const choice=afterLogin;afterLogin=null;
   clearInterval(sessionTimer);sessionTimer=setInterval(check,30000);
+  go(choice?.kind,choice?.item);
 }
 function problem(e){
   if(e.message==='limit')return 'Deux écrans déjà connectés. Déconnecte un appareil ou envoie .zap reset puis demande un nouveau lien.';
@@ -167,21 +154,22 @@ $('pair').onclick=async()=>{
   }catch(e){gate(problem(e))}
 };
 document.addEventListener('keydown',e=>{
-  const heiwa=partner.isOpen(),free=discovery.isOpen(),modal=heiwa||free||!$('viewer').hidden;
-  if(modal && (e.key==='Escape'||e.key==='Backspace'||e.keyCode===10009||e.keyCode===461)){e.preventDefault();if(heiwa)partner.close();else if(free)discovery.close();else viewer.close();return}
+  const modal=!$('viewer').hidden;
   const current=document.activeElement;
-  if(!modal&&explorer.active()&&!$('omegaDetail').hidden&&current!==$('search')&&
-    (e.key==='Escape'||e.key==='Backspace'||e.keyCode===10009||e.keyCode===461)){
-    e.preventDefault();explorer.back();return;
+  if((e.key==='Escape'||e.keyCode===10009||e.keyCode===461||(e.key==='Backspace'&&current!==$('search')))){
+    e.preventDefault();
+    if(modal)viewer.close();
+    else if(explorer.active()&&!$('omegaDetail').hidden)explorer.back();
+    else home();
+    return;
   }
   if(current===$('screen'))return;
-  if(e.key==='Enter' && current===$('find')){e.preventDefault();$('shelves').querySelector('button')?.focus();return}
-  if(e.key==='Enter' && current===$('search')){e.preventDefault();if(explorer.active())explorer.submit();else if(partner.active())partner.focus();else if($('grid').firstChild)$('grid').firstChild.focus();return}
+  if(e.key==='Enter'&&current===$('search')){e.preventDefault();explorer.submit();return}
   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.key))return;
   if(e.key==='Tab'&&!modal)return;
   const horizontal=e.key==='ArrowLeft'||e.key==='ArrowRight';
-  if(horizontal&&(current===$('search')||current===$('find')))return;
-  const buttons=Array.from((heiwa?$('heiwaCinema'):free?$('cinema'):modal?$('viewer'):document).querySelectorAll('button:not(:disabled),input,a[href],iframe')).filter(b=>b.offsetWidth);
+  if(horizontal&&(current===$('search')))return;
+  const buttons=Array.from((modal?$('viewer'):document).querySelectorAll('button:not(:disabled),input,a[href]')).filter(b=>b.offsetWidth);
   if(!buttons.length)return;
   e.preventDefault();
   if(e.key==='Tab'){buttons[(buttons.indexOf(current)+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();return}
@@ -198,13 +186,19 @@ document.addEventListener('keydown',e=>{
   if(next)next.focus();
 });
 async function signIn(){
-  const token=burnFragment();
-  const q=new URLSearchParams(location.search);
-  if(token){explorer.leave();partner.local();cancel();discovery.hide()}
-  const personal=token||['sayuri','explorer'].includes(q.get('vue'));
-  try{if(token)await api('/link',{token});await open(!personal)}
-  catch(e){gate(e.status===401&&!token?'':problem(e),!personal)}
+  const token=burnFragment(),view=new URLSearchParams(location.search).get('vue');
+  const direct=!!token||['sayuri','explorer'].includes(view);
+  if(direct)mode('gate');
+  try{
+    if(token)await api('/link',{token});
+    if(direct)await open();else{
+      await api('/session');logged=true;
+      if(!$('home').hidden){$('switch').textContent='Explorer';$('moreInfo').hidden=true}
+      clearInterval(sessionTimer);sessionTimer=setInterval(check,30000);
+    }
+  }catch(e){
+    if(direct)gate(e.status===401?'':problem(e));
+  }
 }
-window.addEventListener('hashchange',signIn);
-signIn();
+window.addEventListener('hashchange',signIn);signIn();
 })();

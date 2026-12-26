@@ -5,50 +5,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#090d10">
-<title>ZAP V6 · Animes et films</title>
+<title>ZAP V6 · Omega</title>
 <link rel="stylesheet" href="/style.css">
-<script src="/lecteur.js" defer></script><script src="/free.js" defer></script><script src="/omega.js" defer></script><script src="/heiwa.js" defer></script><script src="/zap.js" defer></script>
+<script src="/lecteur.js" defer></script><script src="/omega.js" defer></script><script src="/zap.js" defer></script>
 </head>
 <body>
 <header>
 <button id="brand" aria-label="Zap, accueil"><svg viewBox="0 0 120 46" aria-hidden="true"><path d="M7 4H51L20 32H43L34 42H0L3 32 24 14H4ZM39 42 56 4H74L81 42H68L67 35H55L52 42Zm19-16h8l-2-12h-1Zm26 16 5-38h19c18 0 14 27-3 27h-7l-2 11Zm16-21h5c5 0 6-7 1-7h-5Z" fill-rule="evenodd"/></svg></button>
-<span id="identity">avec Sayuri</span>
+<span id="identity">OMEGA</span>
+<nav id="jump" aria-label="Parcourir"><button data-k="movie">Films</button><button data-k="tv">Séries</button><button data-k="anime">Animes</button></nav>
 <div id="tools" hidden>
-<label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="search" placeholder="Titre, numéro, auteur…" aria-label="Rechercher"></label>
-<button id="exit" class="quiet">Déconnexion</button>
-</div>
-<button class="quiet" id="switch" hidden>Accès gratuit</button>
+<label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="search" placeholder="Rechercher un titre…" aria-label="Rechercher"></label>
+<button id="exit" class="quiet">Déconnexion</button></div>
+<button id="switch" class="quiet">Accès Sayuri</button>
 </header>
 <main>
-<section id="discover" hidden aria-label="Sélection gratuite">
+<section id="home" aria-label="Catalogue Omega">
 <div id="spot">
-  <div class="art"><img alt="" id="heroImage"></div>
+  <div class="art"><img id="artwork" alt=""></div>
   <div class="tease">
-    <p class="eyebrow">À LA UNE · GRATUIT</p>
-    <h1>BLUE LOCK</h1>
-    <p class="line">Saison 1 <span>•</span> Épisode 1 <span>•</span> Crunchyroll FR</p>
-    <div class="buttons">
-      <button class="main" id="dub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></svg>Lire en VF</button>
-      <button class="quiet" id="sub">VOSTFR</button>
-    </div>
-    <p class="provider">Sur YouTube</p>
+    <p class="eyebrow" id="spotMeta">En ce moment</p>
+    <h1 id="spotTitle">Cinéma &amp; séries</h1>
+    <div class="buttons"><button class="main" id="feature">Explorer le catalogue</button><button class="quiet" id="moreInfo">Connexion</button></div>
   </div>
 </div>
-<div class="discovery">
-  <div class="filters">
-    <nav id="kinds" aria-label="Sélection"><button data-tab="tout">Tout</button><button data-tab="anime">Animes</button><button data-tab="films">Films</button></nav>
-    <nav id="languages" aria-label="Filtrer par langue"><button data-lang="VF">VF</button><button data-lang="VOSTFR">VOSTFR</button></nav>
-    <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="find" type="search" aria-label="Chercher parmi les vidéos gratuites" placeholder="Titre, genre, chaîne…" maxlength="100"></label>
-  </div>
-  <div id="shelves"></div>
-  <p id="results" role="status"></p>
-  <button id="clear" class="quiet" hidden>Réinitialiser les filtres</button>
-  <button id="again" class="quiet" hidden>Recharger la sélection</button>
-  <footer>Vidéos gratuites via YouTube. Disponibilité selon ton pays et les choix de chaque chaîne. <a href="https://www.youtube.com/t/terms" rel="noreferrer" target="_blank">Conditions YouTube</a> · <a href="https://policies.google.com/privacy?hl=fr" rel="noreferrer" target="_blank">Confidentialité</a></footer>
+<div id="shelves">
+  <p id="notice" role="status"></p>
+  <div id="sections"></div>
 </div>
 </section>
 <section id="gate" hidden>
 <div class="welcome">
+<button id="gateBack" class="quiet">← Catalogue Omega</button>
 <p class="eyebrow">ACCÈS WHATSAPP</p>
 <h1>Connecte <br>ton écran<span>.</span></h1>
 <div id="login">
@@ -65,24 +53,12 @@
 </div>
 </section>
 <section id="library" hidden>
-<nav id="sources" aria-label="Catalogues" hidden>
-<button id="localSource" aria-pressed="true">Ma collection</button>
-<button id="omegaSource" aria-pressed="false" hidden>Explorer</button>
-<button id="heiwaSource" aria-pressed="false">HeiwaStream</button>
-</nav>
-<div id="localPane">
-<nav id="tabs" aria-label="Filtres du catalogue"></nav>
-<div class="heading"><h2 id="section"></h2><span id="count" aria-live="polite"></span></div>
-<div id="grid"></div>
-<p id="empty" hidden>Aucun titre ici. Essaie une autre recherche ou un autre filtre.</p>
-<button id="more" class="quiet" hidden>Afficher la suite</button>
-</div>
 <div id="omegaPane" hidden>
   <div class="filters">
     <nav id="omegaKinds" aria-label="Rechercher dans"><button data-type="movie">Films</button><button data-type="tv">Séries</button><button data-type="anime">Animes</button></nav>
     <button class="main" id="omegaGo">Rechercher</button>
   </div>
-  <p class="omegaHelp">Saisis un titre dans la barre de recherche. Les fiches indiquent où regarder chaque titre.</p>
+  <p class="omegaHelp">Saisis un titre dans la barre de recherche. La mention « Lire dans ZAP » indique une vidéo disponible.</p>
   <div id="omegaHome">
     <div class="heading"><h2 id="omegaHeading">Tendances</h2><span id="omegaCount"></span></div>
     <div id="omegaItems"></div>
@@ -95,27 +71,13 @@
   </div>
   <p id="omegaStatus" role="status"></p>
   <button class="quiet" id="omegaRetry" hidden>Réessayer</button>
-  <footer class="omegaCredits">
+  </div>
+</section>
+<footer class="omegaCredits">
     <strong>Crédits</strong> · OmegaTech, Crunchyroll, AniTrendz, Internet Archive et
     <a href="https://www.themoviedb.org/" rel="noreferrer" target="_blank"><img src="/tmdb.svg" width="84" alt="TMDB"></a>
     <br>This product uses the TMDB API but is not endorsed or certified by TMDB.
   </footer>
-</div>
-<div id="heiwaPane" hidden>
-  <div class="filters">
-    <nav id="heiwaTypes" aria-label="Formats"><button data-value="">Tout</button><button data-value="film">Films</button><button data-value="anime">Animes</button></nav>
-    <nav id="heiwaLang" aria-label="Langues"><button data-value="VF">VF</button><button data-value="VOSTFR">VOSTFR</button></nav>
-  </div>
-  <div class="heading"><h2 id="heiwaHeading">Films et animes</h2><span id="heiwaPage"></span></div>
-  <div id="heiwaGrid" class="tiles"></div>
-  <p id="heiwaStatus" role="status"></p>
-  <div class="buttons" id="heiwaPaging">
-    <button class="quiet" id="heiwaPrev" hidden>Page précédente</button>
-    <button class="quiet" id="heiwaRetry" hidden>Réessayer</button>
-    <button class="quiet" id="heiwaNext" hidden>Page suivante</button>
-  </div>
-</div>
-</section>
 </main>
 <section id="viewer" role="dialog" aria-modal="true" aria-label="Lecteur ZAP" hidden>
 <div class="panel">
@@ -127,36 +89,6 @@
 <div class="buttons"><button class="main" id="play">Lire</button><button class="quiet" id="retry">Autre source</button></div>
 <p id="credit"></p>
 </div></div>
-</section>
-<section id="cinema" hidden role="dialog" aria-modal="true" aria-labelledby="showTitle">
-  <div class="layout">
-    <div class="bar"><button id="return" class="quiet">← Retour</button><a id="youtube" target="_blank" rel="noreferrer">Voir sur YouTube</a></div>
-    <div class="watch">
-      <div id="projection"></div>
-      <div class="info">
-        <p id="genre" class="eyebrow"></p>
-        <h2 id="showTitle"></h2>
-        <div id="editions"></div>
-        <p id="byline" aria-live="polite"></p>
-        <p id="multiaudio" hidden>Change la piste audio dans les paramètres du lecteur YouTube.</p>
-        <p class="availability">La vidéo ne démarre pas ? Essaie le lien YouTube. La chaîne peut limiter l’accès selon le pays, l’âge ou l’appareil.</p>
-      </div>
-    </div>
-  </div>
-</section>
-<section id="heiwaCinema" role="dialog" aria-modal="true" aria-labelledby="heiwaTitle" hidden>
-<div class="layout">
-  <div class="bar"><button class="quiet" id="heiwaBack">← Retour</button><span class="amount">HeiwaStream</span></div>
-  <div class="watch">
-    <div id="heiwaFrame"><p id="heiwaNote" role="status"></p></div>
-    <div class="info">
-      <p class="eyebrow" id="heiwaInfo"></p><h2 id="heiwaTitle"></h2>
-      <div class="buttons" id="heiwaSeasons"></div>
-      <div id="heiwaEdits"></div>
-      <button class="quiet" id="heiwaAgain" hidden>Réessayer</button>
-    </div>
-  </div>
-</div>
 </section>
 <noscript>Active JavaScript dans ton navigateur pour ouvrir ZAP.</noscript>
 </body></html>

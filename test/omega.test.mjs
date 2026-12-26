@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {request} from 'node:http';
-import {createOmega,freeEdition} from '../worker/omega.mjs';
+import {createOmega} from '../worker/omega.mjs';
 import {createZap} from '../worker/index.mjs';
 
 const ok=data=>Response.json({statusCode:200,success:true,data});
@@ -40,7 +40,7 @@ test('Omega · reject bad inputs, service failures, malformed data and throttlin
     await assert.rejects(createOmega({request:()=>res}).search('movie'),{status:502});
   }
 });
-test('Omega · anime season titles, film grouping, access flags and existing ZAP references',async()=>{
+test('Omega · anime season titles, film grouping, access flags and strict response filtering',async()=>{
   const title={crId:'G4PH0WEKE',title:'BLUE LOCK',seasons:[
     {id:'GRX0C49DZ',title:'Season 1',season_number:1,episode_count:24},
     {id:'GS00371934JAJP',title:'BLUE LOCK THE MOVIE -EPISODE NAGI-',season_number:2,episode_count:1},
@@ -50,9 +50,6 @@ test('Omega · anime season titles, film grouping, access flags and existing ZAP
     ok({crSeasonId:'GY5VCD5N4',episodes:[{id:'GD9UE9W7K',episode_number:25,title:'Test',is_premium:true,stream_url:'invalid'}]})});
   const info=await api.detail('anime',title.crId);
   assert.deepEqual(info.seasons.map(s=>s.label),['Saison 1','Film · Episode Nagi','Saison 2']);
-  const list=[{key:'blue-lock',title:'Blue Lock',type:'anime',videos:['VF','VOSTFR'].map(l=>({season:1,ep:1,languages:[l]}))}];
-  assert.deepEqual(freeEdition(info,list),{slug:'blue-lock',count:1,languages:['VF','VOSTFR']});
-  assert.equal(freeEdition(info,[...list,...list]),null);
   assert.deepEqual((await api.episodes('GY5VCD5N4')).items,[{id:'GD9UE9W7K',number:25,title:'Test',minutes:0,premium:true}]);
   await assert.rejects(api.episodes('GRX0C49DZ'),{status:502});
 });

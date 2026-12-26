@@ -1,5 +1,5 @@
 'use strict';
-function createExplorer(api,lost,partner,playLocal){
+function createExplorer(api,lost,playLocal){
   const $=id=>document.getElementById(id);
   const active=()=>!$('omegaPane').hidden;
   const kinds={movie:'Films',tv:'Séries',anime:'Animes'};
@@ -8,12 +8,9 @@ function createExplorer(api,lost,partner,playLocal){
   const node=(tag,cls,text='')=>{
     const x=document.createElement(tag);x.className=cls;x.textContent=text;return x;
   };
-  const link=(label,url)=>{
-    const a=node('a','quiet external',label);a.href=url;a.target='_blank';a.rel='noreferrer';return a;
-  };
   const get=(op,params)=>api('/omega/'+op+'?'+new URLSearchParams(params));
   const episodeCount=n=>n+' épisode'+(n===1?'':'s');
-  let kind='movie',version=0,last=null,oldQuery='';
+  let kind='movie',version=0,last=null;
   function state(note='',retry=null){
     $('omegaStatus').textContent=note;
     $('omegaRetry').hidden=!retry;
@@ -21,21 +18,7 @@ function createExplorer(api,lost,partner,playLocal){
   }
   function problem(error,again){
     if(error.status===401){lost();return}
-    state(error.status===429?'Trop de requêtes. Réessaie dans un instant.':'Source indisponible. Ta collection reste accessible.',again);
-  }
-  function leave(){
-    if(!active())return;
-    ++version;last=null;
-    $('omegaPane').hidden=true;$('localPane').hidden=false;
-    $('search').value=oldQuery;$('search').placeholder='Titre, numéro, auteur…';
-    $('search').removeAttribute('maxlength');oldQuery='';
-    for(const id of ['omegaItems','omegaInfo','omegaSeasons','omegaEpisodes'])$(id).textContent='';
-    press($('omegaSource'),false);press($('localSource'),true);state();
-  }
-  function configure(enabled,heiwa=false){
-    leave();
-    $('omegaSource').hidden=!enabled;$('heiwaSource').hidden=!heiwa;
-    $('sources').hidden=!enabled&&!heiwa;
+    state(error.status===429?'Trop de requêtes. Réessaie dans un instant.':'Omega ne répond pas pour ce titre. Réessaie dans un instant.',again);
   }
   function back(){
     ++version;state();
@@ -68,9 +51,9 @@ function createExplorer(api,lost,partner,playLocal){
       for(const ep of items){
         const row=node('div','omegaRow');
         const caption=node('span','',ep.number+' · '+(ep.title||'Épisode'));
-        const meta=[ep.minutes?ep.minutes+' min':'',ep.premium?'Premium':''].filter(Boolean);
+        const meta=[ep.minutes?ep.minutes+' min':'',''].filter(Boolean);
         if(meta.length)caption.append(node('small','',meta.join(' · ')));
-        row.append(caption,link('Crunchyroll','https://www.crunchyroll.com/fr/watch/'+ep.id));
+        row.append(caption,node('small','',ep.premium?'Accès Premium':'Fiche'));
         $('omegaEpisodes').append(row);
       }
     }catch(e){if(task===version)problem(e,()=>listEpisodes(s,b))}
@@ -91,22 +74,11 @@ function createExplorer(api,lost,partner,playLocal){
       const actions=node('div','buttons');
       if(d.localId){
         const play=node('button','main','Lire dans ZAP');
-        play.onclick=()=>playLocal(d.localId,play);actions.append(play);
-      }
-      if(d.kind==='anime'){
-        if(d.free){
-          const label=d.free.count===1?'Épisode 1':episodeCount(d.free.count);
-          const play=node('a','main',label+' sur ZAP · '+d.free.languages.join(' / '));
-          play.href='/?titre='+encodeURIComponent(d.free.slug);actions.append(play);
-        }
-        actions.append(link('Fiche Crunchyroll','https://www.crunchyroll.com/fr/series/'+d.id));
-      }else{
-        actions.append(link('Fiche TMDB','https://www.themoviedb.org/'+d.kind+'/'+d.id+'?language=fr-FR'));
+        play.onclick=()=>playLocal({id:d.localId,code:d.localId,title:d.title,credit:'OmegaTech · Internet Archive'},play);
+        actions.append(play);
       }
       desc.append(actions);
-      if(!d.localId)desc.append(node('p','omegaHelp',d.kind==='anime'
-        ?'Les liens Crunchyroll ouvrent le diffuseur. Les langues et l’abonnement dépendent du titre et du pays.'
-        :'Fiche de catalogue. Aucun lecteur vérifié pour ce titre dans ZAP.'));
+      if(!d.localId)desc.append(node('p','omegaHelp','Fiche Omega · Lecture directe indisponible pour ce titre.'));
       $('omegaInfo').append(image(d),desc);
       for(const s of d.seasons){
         const text=s.label+(s.count&&!s.label.startsWith('Film · ')?' · '+episodeCount(s.count):'');
@@ -138,7 +110,7 @@ function createExplorer(api,lost,partner,playLocal){
       $('omegaCount').textContent=items.length?items.length+(items.length===1?' fiche':' fiches'):'';
       for(const item of items){
         const b=node('button','omegaCard');
-        b.append(image(item),node('span','caption',item.title),node('span','category',item.year?String(item.year):'Crunchyroll'));
+        b.append(image(item),node('span','caption',item.title),node('span','category',item.year?String(item.year):kinds[item.kind]));
         b.onclick=()=>open(item,b);grid.append(b);
       }
       for(const [i,name] of suggestions.entries()){
@@ -150,16 +122,24 @@ function createExplorer(api,lost,partner,playLocal){
     }catch(e){if(task===version)problem(e,submit)}
   }
   for(const b of $('omegaKinds').children)b.onclick=()=>{kind=b.dataset.type;submit()};
-  $('omegaSource').onclick=()=>{
-    if(active())return;
-    partner.local();oldQuery=$('search').value;
-    $('search').value='';$('search').maxLength=96;$('search').placeholder='Titre à rechercher…';
-    $('localPane').hidden=true;$('omegaPane').hidden=false;
-    press($('localSource'),false);press($('omegaSource'),true);
-    kind='movie';submit();
-  };
-  for(const id of ['localSource','heiwaSource'])$(id).addEventListener('click',leave,true);
-  $('omegaBack').onclick=back;
+  function start(type='movie',query='',item=null){
+    kind=type;
+    $('search').value=query;
+    $('omegaPane').hidden=false;
+    if(item?.id){
+      for(const b of $('omegaKinds').children)press(b,b.dataset.type===kind);
+      $('omegaItems').textContent='';$('omegaCount').textContent='';
+      last=null;back();open(item,null);
+    }else submit();
+  }
+  function leave(){
+    ++version;last=null;state();$('omegaPane').hidden=true;$('search').value='';
+    for(const id of ['omegaItems','omegaInfo','omegaSeasons','omegaEpisodes','omegaCount'])$(id).textContent='';
+  }
+  function results(){
+    if(last?.isConnected)back();else submit();
+  }
+  $('omegaBack').onclick=results;
   $('omegaGo').onclick=submit;
-  return {active,configure,leave,back,input,submit};
+  return {active,start,leave,back:results,input,submit};
 }

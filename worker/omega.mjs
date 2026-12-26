@@ -18,9 +18,23 @@ function array(value,limit=120){
 function poster(url){
   return typeof url==='string'&&/^https:\/\/image\.tmdb\.org\/t\/p\/(?:w\d{2,4}|original)\/[a-zA-Z0-9_-]{1,90}\.(jpg|png|webp)$/.test(url)?url:'';
 }
+function artwork(value){
+  if(typeof value!=='string'||value.length>520)return '';
+  try{
+    const u=new URL(value);
+    if(u.username||u.password||u.hash)return '';
+    if(u.origin==='https://firebasestorage.googleapis.com'&&u.pathname.startsWith('/v0/b/anitrendz-prod.appspot.com/o/choices%2F')){
+      u.search='?alt=media';
+      return u.href;
+    }
+    if(u.origin==='https://uqzgjynwptugfybzuaiv.supabase.co'&&u.pathname.startsWith('/storage/v1/object/public/images/anime_large/'))return u.origin+u.pathname;
+  }catch{}
+  return '';
+}
 function movieInfo(row){
   if(!row||!media(row.id)||!['movie','tv'].includes(row.type)||!clean(row.title))return null;
-  return {id:String(row.id),kind:row.type,title:clean(row.title),year:year(row.year),poster:poster(row.poster)};
+  return {id:String(row.id),kind:row.type,title:clean(row.title),year:year(row.year),poster:poster(row.poster),
+    ...(poster(row.backdrop)?{backdrop:poster(row.backdrop)}:{})};
 }
 function animeInfo(row){
   if(!row||!cr(row.crId)||!clean(row.title))return null;
@@ -85,7 +99,7 @@ export function createOmega({request=fetch,now=Date.now}={}){
         return lookup('/api/Anime/Anitrenz',{category:'anime',limit:'12'},doc=>{
           const chart=array(doc.charts).find(t=>t.category==='anime');
           const suggestions=array(chart?.entries,12).map(r=>clean(r.name,96)).filter(Boolean);
-          return {suggestions};
+          return {suggestions,charts:array(chart.entries,12).map(r=>({title:clean(r.name,96),poster:artwork(r.image),kind:'anime'})).filter(x=>x.title)};
         });
       }
       return lookup(anime,{action:'search',q},doc=>({
@@ -146,16 +160,4 @@ export function createOmega({request=fetch,now=Date.now}={}){
     return agreed?localId:null;
   }
   return {search,detail,episodes,edition};
-}
-
-// Only refer to public ZAP pages already present in the reviewed free catalogue.
-export function freeEdition(result,list){
-  if(result.kind!=='anime')return null;
-  const name=key(result.title);
-  if(name.length<5)return null;
-  const matches=list.filter(x=>x.type==='anime'&&key(x.title)===name);
-  if(matches.length!==1)return null;
-  const {key:slug,videos}=matches[0];
-  const count=new Set(videos.map(v=>v.season+'-'+v.ep)).size;
-  return {slug,count,languages:[...new Set(videos.flatMap(v=>v.languages))]};
 }

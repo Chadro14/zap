@@ -1,0 +1,228 @@
+{
+  "movie": [
+    {
+      "id": "1003596",
+      "kind": "movie",
+      "title": "Avengers: Doomsday",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w300/3DSrNTHvf7Kiaz6yCqx1665pm9T.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/tXNt66khUBZcusc22INKCeGRr4l.jpg"
+    },
+    {
+      "id": "1170608",
+      "kind": "movie",
+      "title": "Dune: Part Three",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w300/d43fvHQsIMa4kpyhKXw0haEJIvI.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/Ab0xvjvnZIbqKUItfX08jf1qH17.jpg"
+    },
+    {
+      "id": "1457866",
+      "kind": "movie",
+      "title": "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w300/thX8Rs7nfgmPHfCgjoFuRovy49l.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/mvq0BxiAkkoYo1lLJ5rS6rssqll.jpg"
+    },
+    {
+      "id": "940009",
+      "kind": "movie",
+      "title": "Ray Gunn",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w300/rpP29aOKpHy1FhX8OZQdUICEs2j.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/un5fEbM3dDqe4V5i0z7VjKX6kmA.jpg"
+    },
+    {
+      "id": "969681",
+      "kind": "movie",
+      "title": "Spider-Man: Brand New Day",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w300/bjiS5ipwxb9JFy3XRRN4OAilSeX.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/subj7knTn4DeS6KS7qI66EQKe9i.jpg"
+    },
+    {
+      "id": "1368337",
+      "kind": "movie",
+      "title": "The Odyssey",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w300/5rhTDKUhPYvpdQIijFIs5VoWsON.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/iDiTY1wA35YWzTmXLTtqaxtN6tc.jpg"
+    },
+    {
+      "id": "1562642",
+      "kind": "movie",
+      "title": "Ghost Soldier",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w300/8Y4oJ5iUs3hgPcDB3SIEmsNYjZk.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/3yBbNsYEvhpC5IFTOie4muljvsI.jpg"
+    },
+    {
+      "id": "1145110",
+      "kind": "movie",
+      "title": "King",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w300/jEE1mxDSEhTOK3E7U5jKldXAzY5.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/tInyP783MTHruydmJMSo7mfag1U.jpg"
+    },
+    {
+      "id": "1117898",
+      "kind": "movie",
+      "title": "The Cat in the Hat",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w300/mWN6knIVJ2o7eGwSm7mOgSCwNUc.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/9QkFzfMS35nj21MMzqmLkfQq55a.jpg"
+    },
+    {
+      "id": "1585239",
+      "kind": "movie",
+      "title": "Club Kid",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w300/o1qMU0ZB5XDX8IXJFFu3AkhOqjh.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/4qs6r9Qg1OuwUcoapD1hsEx7MPz.jpg"
+    },
+    {
+      "id": "1421903",
+      "kind": "movie",
+      "title": "Werwulf",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w300/imnkSt4PSQpxIuyiRpJCiLk3SZz.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/jmW9NkzbpI9vhyxJU2x644Nj7VU.jpg"
+    },
+    {
+      "id": "1579433",
+      "kind": "movie",
+      "title": "Mission: Cross 2",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w300/hENLQClvW3STH0OFD4ZnnDnHaiy.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/hzEDpvrYkhSzNhT6Y51JoHMUUjV.jpg"
+    },
+    {
+      "id": "1260649",
+      "kind": "movie",
+      "title": "Jumanji: Open World",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w300/qGFuvcXqQdXS5ZNblDlVTOmK6mq.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/a8xudyesPoFALJ7l56MY27MJivu.jpg"
+    },
+    {
+      "id": "791523",
+      "kind": "movie",
+      "title": "Wildwood",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w300/snFM00mpNAfUzUtkdEW0uDEvXA0.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/cf7cL3raEGYTGa3qT8LOas7QWgN.jpg"
+    },
+    {
+      "id": "1286656",
+      "kind": "movie",
+      "title": "I Play Rocky",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w300/dvIH9e3WyiyRwFaZF6D8k3FBJgp.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/1lnnjBCRLZzKRhQipK5zm61YkPe.jpg"
+    }
+  ],
+  "tv": [
+    {
+      "id": "224377",
+      "kind": "tv",
+      "title": "Harry Potter",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w300/zqhAvZvEQ51ocWegraztkwAEucN.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/wqN3ZqCQfVYuLFowJ0vBFijcpQH.jpg"
+    },
+    {
+      "id": "259909",
+      "kind": "tv",
+      "title": "Dexter: Resurrection",
+      "year": 2025,
+      "poster": "https://image.tmdb.org/t/p/w300/o2Oyi3boT100bY5kCP4MBiTeetO.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/vcpj6rRDS93ImHCLPY8bwBuFGjR.jpg"
+    },
+    {
+      "id": "296244",
+      "kind": "tv",
+      "title": "Frisco King",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w300/9wNdTWthGpTZZaOBKlO07pK77pU.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/4rBugdmBu7ZgrWnh5Gp5qgwvdQ.jpg"
+    },
+    {
+      "id": "337372",
+      "kind": "tv",
+      "title": "Eshref Tek",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w300/g7HLi8pEZR43E7wEXrJiAk8QzHx.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/3P08tbT8Qhclaj5a2nxOyyNGrkU.jpg"
+    },
+    {
+      "id": "256726",
+      "kind": "tv",
+      "title": "Tantara",
+      "year": 2026,
+      "poster": "https://image.tmdb.org/t/p/w300/63basY5kmrmqYRsgV2K6WToZdnl.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/w1280/sBozS6tNw3g3yLXv7xQVKQjza2Z.jpg"
+    }
+  ],
+  "anime": [
+    {
+      "title": "Ranma1/2 S3",
+      "poster": "https://uqzgjynwptugfybzuaiv.supabase.co/storage/v1/object/public/images/anime_large/1690_1795614187891.png",
+      "kind": "anime"
+    },
+    {
+      "title": "Magical Girl Raising Project Restart",
+      "poster": "https://firebasestorage.googleapis.com/v0/b/anitrendz-prod.appspot.com/o/choices%2FefGnxyVbOWYi3MNoqer2_1024?alt=media",
+      "kind": "anime"
+    },
+    {
+      "title": "The Apothecary Diaries S3 P1",
+      "poster": "https://firebasestorage.googleapis.com/v0/b/anitrendz-prod.appspot.com/o/choices%2FP1HTAo5SpCTJruzvuk1w_1024?alt=media",
+      "kind": "anime"
+    },
+    {
+      "title": "Firefly Wedding",
+      "poster": "https://firebasestorage.googleapis.com/v0/b/anitrendz-prod.appspot.com/o/choices%2FmSyAwOHaywmTmVrthYkB_1024?alt=media",
+      "kind": "anime"
+    },
+    {
+      "title": "The Ramparts of Ice S2",
+      "poster": "https://firebasestorage.googleapis.com/v0/b/anitrendz-prod.appspot.com/o/choices%2FcpMdcsOkKvhTB8vzufWn_1024?alt=media",
+      "kind": "anime"
+    },
+    {
+      "title": "Hello, I Am a Witch and My Crush Wants Me to Make a Love Potion!",
+      "poster": "https://firebasestorage.googleapis.com/v0/b/anitrendz-prod.appspot.com/o/choices%2FrIvDPDcMIsY4LiXjYr9O_1024?alt=media",
+      "kind": "anime"
+    },
+    {
+      "title": "Blue Box S2",
+      "poster": "https://firebasestorage.googleapis.com/v0/b/anitrendz-prod.appspot.com/o/choices%2FmwDjNSK7E6fLwBKnzJsC_1024?alt=media",
+      "kind": "anime"
+    },
+    {
+      "title": "Dragon Ball Super: Beerus",
+      "poster": "https://firebasestorage.googleapis.com/v0/b/anitrendz-prod.appspot.com/o/choices%2FNiaWlH1m5lzbgE2zN3Em_1024?alt=media",
+      "kind": "anime"
+    },
+    {
+      "title": "Black Clover S2",
+      "poster": "https://firebasestorage.googleapis.com/v0/b/anitrendz-prod.appspot.com/o/choices%2FpNjinlHdFlkjRPY6SW9o_1024?alt=media",
+      "kind": "anime"
+    },
+    {
+      "title": "Even the Student Council Has Its Holes!",
+      "poster": "https://firebasestorage.googleapis.com/v0/b/anitrendz-prod.appspot.com/o/choices%2F3IDhLTgaENczOwG3ZxlW_1024?alt=media",
+      "kind": "anime"
+    },
+    {
+      "title": "The Detective is Already Dead S2",
+      "poster": "https://firebasestorage.googleapis.com/v0/b/anitrendz-prod.appspot.com/o/choices%2FbYyVH5vR0PbxsLQvwR8A_1024?alt=media",
+      "kind": "anime"
+    },
+    {
+      "title": "Reincarnated as a Sword II",
+      "poster": "https://firebasestorage.googleapis.com/v0/b/anitrendz-prod.appspot.com/o/choices%2FkapE5xz9D5UIKM1FKRWw_1024?alt=media",
+      "kind": "anime"
+    }
+  ]
+}
