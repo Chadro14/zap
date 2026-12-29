@@ -1,0 +1,13 @@
+node_modules/
+.wrangler/
+dist/
+.dev.vars*
+.env*
+*.log
+.zap-data/
+heiwastream.key
+heiwastream.json
+
+.vercel/
+public/
+*.local

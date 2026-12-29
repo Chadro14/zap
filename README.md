@@ -1,3 +1,11 @@
+# [Xelbox 6.5.0](./xelbox/)
+
+Le dossier [xelbox](./xelbox/) contient le code du [site officiel](https://zap-rdc.vercel.app/) et les [instructions de test local](./xelbox/README.md). Vercel publie le projet depuis `zap-vercel-autonome`. Le lecteur Frembed avec sélection d’Uqload reste réservé aux essais locaux et aux aperçus activés pour le test.
+
+Les fichiers à la racine conservent l’ancienne application ZAP pour Cloudflare et Sayuri.
+
+---
+
 # ZAP V6 · Omega
 
 [Adresse Cloudflare de ZAP](https://zap-rdc.altessemwamboko.workers.dev/) · [Serveur Sayuri](https://zap-rdc.apps.bot-hosting.cloud/)
