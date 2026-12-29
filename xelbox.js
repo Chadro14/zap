@@ -248,10 +248,10 @@ document.addEventListener('keydown',e=>{
       }
     }
   }
-  const buttons=Array.from((modal?$('viewer'):document).querySelectorAll('button:not(:disabled),input,a[href]')).filter(b=>b.offsetWidth);
+  const buttons=Array.from((modal?$('viewer'):document).querySelectorAll('button:not(:disabled),input,a[href],video[tabindex]')).filter(b=>b.offsetWidth&&b.offsetHeight&&b.getAttribute('tabindex')!=='-1');
   if(!buttons.length)return;
   e.preventDefault();
-  if(key==='Tab'){buttons[(buttons.indexOf(current)+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();return}
+  if(key==='Tab'){const i=buttons.indexOf(current);buttons[i<0?(e.shiftKey?buttons.length-1:0):(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();return}
   const dir=['ArrowUp','ArrowLeft'].includes(key)?-1:1;
   const center=b=>{const r=b.getBoundingClientRect();return horizontal?[r.x+r.width/2,r.y+r.height/2]:[r.y+r.height/2,r.x+r.width/2]};
   const [x,y]=center(current);

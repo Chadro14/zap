@@ -301,11 +301,12 @@
 <section id="viewer" role="dialog" aria-modal="true" aria-label="Lecteur xelbox" hidden>
 <div class="panel">
 <div class="bar"><button class="quiet" id="back">← Retour</button><button id="full" class="quiet">Plein écran</button></div>
-<video controls playsinline preload="metadata" id="screen" tabindex="0"></video>
+<video controls playsinline preload="metadata" id="screen" tabindex="0" aria-label="Vidéo xelbox"></video>
 <div class="detail">
 <h2 id="film"></h2>
 <p id="note" role="status"></p>
-<div class="buttons"><button class="main" id="play">Lire</button><button class="quiet" id="retry">Réessayer</button></div>
+<div class="buttons playerActions" aria-label="Commandes vidéo"><button class="quiet" id="rewind" aria-label="Reculer de 10 secondes">−10 s</button><button class="main" id="play">Lire</button><button class="quiet" id="forward" aria-label="Avancer de 10 secondes">+10 s</button><button class="quiet" id="retry" hidden>Réessayer</button></div>
+<p id="playerTime" aria-label="Position et durée de lecture">0:00 / —</p>
 <p id="credit"></p>
 </div></div>
 </section>

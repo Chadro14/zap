@@ -25,3 +25,9 @@ Sur la TV, sélectionner « Connexion sur TV par code ». Depuis un téléphone 
 Les comptes restent enregistrés dans le stockage privé. Les enregistrements temporaires de quotas et de jumelage ont une politique de suppression automatique. Les dates d’expiration et les révocations sont vérifiées côté serveur même avant cette suppression. Les quotas d’écriture et de lecture sont à surveiller dans Vercel.
 
 Les critères d’admission d’un film ou d’un épisode sont décrits dans [SOURCES.md](SOURCES.md).
+
+## 6.4.2 — confort du lecteur téléphone et télécommande
+Base 6.4.0 servie en production, conservant strictement le stockage, les routes
+API et la liste des sources autorisées. Ajout des touches +/- 10 secondes,
+position de lecture, focus vidéo, commandes tactiles et adaptations d'écran.
+Aucun fournisseur vidéo externe activé.

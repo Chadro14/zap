@@ -363,3 +363,22 @@ body.intro-open{overflow:hidden}
  .tv-link{font-size:12px;text-align:left;white-space:normal}.tv-info{padding:12px}
 }
 @media(max-width:340px){#liveItems{grid-template-columns:1fr}#jump button{font-size:11px;padding:5px 3px}#jump button svg{display:none}}
+
+
+/* xelbox 6.4.2: accessible native player, not a new media supplier. */
+#viewer{overscroll-behavior:contain;padding:clamp(12px,2vh,22px) max(4vw,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(4vw,env(safe-area-inset-left))}
+#viewer .panel{width:100%;min-width:0;max-width:1280px}
+#viewer .bar{gap:12px;flex-wrap:wrap}
+#viewer .bar button,#viewer .playerActions button{min-height:48px;min-width:48px;line-height:1.25;white-space:normal;text-align:center}
+#viewer video{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:58vh;object-fit:contain}
+#viewer #film,#viewer #credit,#viewer #note{overflow-wrap:anywhere;min-width:0}
+#viewer .detail{margin:12px 0}
+#viewer .playerActions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:10px;max-width:700px}
+#viewer #retry{grid-column:1/-1}
+#viewer #playerTime{font-variant-numeric:tabular-nums;color:var(--muted);margin:8px 0}
+#viewer :focus-visible,#viewer button:focus{outline:4px solid #b4dcff;outline-offset:3px}
+@media (max-width:600px){#viewer .bar button,#viewer .playerActions button{font-size:15px;padding:9px 8px}
+ #viewer .playerActions{gap:7px}#viewer video{max-height:45vh}#viewer #film{font-size:clamp(19px,5.7vw,26px)}
+ #viewer .bar{gap:8px}#viewer .bar button{flex:1 1 120px}}
+@media(max-height:520px) and (orientation:landscape){#viewer video{max-height:48vh}#viewer .bar{margin-bottom:6px}#viewer .detail{margin:6px 0}}
+@media(min-width:1100px){#viewer .bar button,#viewer .playerActions button{min-height:54px;font-size:19px}#viewer #playerTime,#viewer #note{font-size:18px}}
