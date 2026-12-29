@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#061321">
 <link rel="icon" type="image/svg+xml" href="/xelbox.svg">
@@ -269,6 +270,14 @@
     <nav id="omegaKinds" aria-label="Rechercher dans"><button data-type="movie">Films</button><button data-type="tv">Séries</button><button data-type="anime">Animes</button></nav>
     <button class="main" id="omegaGo">Rechercher</button>
   </div>
+  <nav id="catalogSource" aria-label="Source du catalogue" hidden>
+    <button id="standardCatalog" aria-pressed="true">Catalogue xelbox</button>
+    <button id="frembedCatalog" aria-pressed="false">Ajouts Frembed</button>
+  </nav>
+  <nav id="animeFormats" aria-label="Type d’anime" hidden>
+    <button data-format="tv" aria-pressed="true">Séries animées</button>
+    <button data-format="movie" aria-pressed="false">Films d’animation</button>
+  </nav>
   <p class="omegaHelp" id="help">Recherche un titre au-delà des tendances. Seuls les titres portant le bouton « Lire » sont disponibles dans xelbox.</p>
   <p id="verified" role="status"></p>
   <div id="omegaHome">
@@ -279,6 +288,11 @@
   <div id="omegaDetail" hidden>
     <button class="quiet" id="omegaBack">← Résultats</button>
     <div id="omegaInfo"></div>
+    <section id="languagePanel" aria-label="Fiche et lecteur Frembed" hidden>
+      <button id="checkLanguages" class="quiet" aria-controls="languageResults">Versions et lecteur Frembed</button>
+      <p id="languageStatus" role="status"></p>
+      <div id="languageResults"></div>
+    </section>
     <nav id="omegaSeasons" aria-label="Saisons et films"></nav>
     <div id="omegaEpisodes" aria-live="polite"></div>
   </div>
@@ -300,7 +314,13 @@
 </main>
 <section id="viewer" role="dialog" aria-modal="true" aria-label="Lecteur xelbox" hidden>
 <div class="panel">
-<div class="bar"><button class="quiet" id="back">← Retour</button><button id="full" class="quiet">Plein écran</button></div>
+<div class="bar"><button class="quiet" id="back">← Retour</button><button id="frameHelp" class="quiet" aria-controls="sourceHelp" aria-expanded="false" hidden>Écran noir ?</button><button id="full" class="quiet">Plein écran</button></div>
+<section id="sourceHelp" aria-label="Changer de serveur" hidden>
+  <div><strong id="sourcePath"></strong>
+  <p>Dans la vidéo, ouvre Serveurs ou Servers. Si le fichier a expiré ou si l’écran reste noir, choisis une autre source dans la même langue. Si la version manque, reviens à la fiche.</p></div>
+  <button id="restartFrame" class="quiet">Rouvrir le lecteur</button>
+</section>
+<div id="externalScreen" hidden></div>
 <video controls playsinline preload="metadata" id="screen" tabindex="0" aria-label="Vidéo xelbox"></video>
 <div class="detail">
 <h2 id="film"></h2>

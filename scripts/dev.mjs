@@ -1,11 +1,14 @@
-import './build.mjs';
+import {build} from './build.mjs';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {createXelbox} from '../worker/index.mjs';
+import {createFrembed} from '../worker/frembed.mjs';
 import {memory} from '../test/memory.mjs';
 import config from '../vercel.json' with {type:'json'};
 
-const handle=createXelbox({store:memory(),local:true});
+await build({local:true});
+const handle=createXelbox({store:memory(),local:true,
+  frembed:process.env.XELBOX_FREMBED==='0'?undefined:createFrembed()});
 const port=Number(process.env.PORT||3186),base='http://localhost:'+port;
 const mime={html:'text/html',svg:'image/svg+xml',css:'text/css',js:'text/javascript'};
 createServer(async(req,res)=>{

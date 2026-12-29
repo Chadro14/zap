@@ -23,3 +23,19 @@ Les essais automatisés utilisent des données fictives et ne contribuent pas au
 ## TV & Sport
 
 Sélection éditoriale issue du catalogue public OmegaTech IPTV (action channels, contrôlé le 26 décembre 2026). Les fiches ne sont pas des licences de retransmission. Le répertoire est une liste locale et légère de liens vers les sites officiels des diffuseurs ; aucun manifeste IPTV, lecteur externe ou flux vidéo n’est embarqué. Disponibilité et conditions d’abonnement à vérifier chez chaque diffuseur. Les liens CANAL+ sont ceux de son offre officielle en RDC. Aucun nouveau fournisseur de lecture n’est activé.
+
+## Catalogue Frembed et lecteur externe privé
+
+L’adaptateur interroge les listes de films, de séries et d’animes et les fiches par identifiant TMDB. Il traite seulement les données utiles et ne suit aucune redirection. Le serveur vérifie la session xelbox avant et après l’appel. Les limites sont de 12 entrées par page sur 100 pages, trois requêtes simultanées par instance, un mégaoctet par réponse et huit secondes par appel. Les caches locaux des pages et des fiches expirent après cinq et deux minutes respectivement.
+
+Le lecteur externe est distinct de la bibliothèque d’éditions MP4. Toute ouverture passe par une vérification du type, de l’identifiant, de la saison et de l’épisode. Le serveur reconstruit le chemin attendu et refuse les correspondances inexactes. Seul le domaine configuré est autorisé. Les liens libres, les changements automatiques de domaine et les URL de flux ne sont pas acceptés. Aucune fiche Frembed ne crée de licence ou d’édition vérifiée dans la bibliothèque de xelbox.
+
+Les indications de langue proviennent du catalogue. Une indication absente reste inconnue. Le cadre externe est créé au clic et retiré à la fermeture. Les fenêtres publicitaires supplémentaires et la navigation forcée de la page principale ne sont pas autorisées par le cadre. Selon le navigateur et le fournisseur, certaines vidéos peuvent rester indisponibles.
+
+L’écran de lecture garde une aide accessible même quand le navigateur signale le chargement d’une page vide. En cas de chargement lent, cette aide apparaît après vingt secondes sans interrompre une lecture qui aurait déjà commencé. Le site ne peut pas observer le décodage dans le lecteur d’un autre domaine. Aucune sélection de serveur ni navigation vers un hébergeur ne se fait automatiquement depuis xelbox.
+
+### Langues et animes en 6.5
+
+Le catalogue d’animes sépare les films des séries. Une fiche récapitulative ne suffit pas à identifier un épisode ou sa langue. L’adaptateur redemande le détail et regroupe les versions par identifiant TMDB, format, saison et épisode. Il ignore les langues des liens qui ne correspondent pas. Les identifiants Crunchyroll et MyAnimeList restent distincts des identifiants TMDB.
+
+Une demande explicite de VF ou VOSTFR doit correspondre aux données de la fiche. Une mention « Multi » ou « VO » seule ne suffit pas à activer les deux choix. Le catalogue et le menu du lecteur peuvent diverger. Le choix de langue guide l’utilisateur et le menu du lecteur lui permet de sélectionner lui-même Uqload si une source est réellement proposée dans cette langue. Xelbox ne récupère ni ne relaie le flux.

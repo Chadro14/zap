@@ -31,3 +31,23 @@ Base 6.4.0 servie en production, conservant strictement le stockage, les routes
 API et la liste des sources autorisées. Ajout des touches +/- 10 secondes,
 position de lecture, focus vidéo, commandes tactiles et adaptations d'écran.
 Aucun fournisseur vidéo externe activé.
+
+## Xelbox 6.5 en privé
+
+Cette version conserve les comptes et le lecteur natif de la 6.4.2. Le test local utilise exclusivement des comptes temporaires en mémoire. Aucun secret de production, abonnement Premium ou stockage distant n’est nécessaire.
+
+Avec Node.js 24, exécuter `npm ci --ignore-scripts --no-audit --no-fund`, puis `npm run dev`. Ouvrir [le site local](http://localhost:3186), choisir « Connexion », créer un compte de test et ouvrir « Ajouts Frembed ». Le serveur écoute uniquement sur cette machine. À son arrêt, les comptes locaux disparaissent. Définir `XELBOX_FREMBED=0` avant le lancement pour désactiver ce lecteur.
+
+### Accéder aux versions annoncées
+
+1. Choisir Films, Séries ou Animes. Les animes sont répartis entre séries animées et films d’animation. Ouvrir une fiche puis, si nécessaire, une saison et un épisode. Les versions peuvent changer d’un épisode à l’autre.
+2. Pour un autre titre, faire une recherche. Depuis le catalogue xelbox, choisir « Versions et lecteur Frembed ». Pour les fiches d’anime du catalogue habituel, confirmer le titre, le format et l’année avant de consulter les épisodes. La numérotation peut différer selon les fournisseurs.
+3. Choisir « Ouvrir · VF » ou « Ouvrir · VOSTFR » selon les indications du catalogue. Quand le libellé est différent ou manque, « Vérifier dans le lecteur » permet de consulter le menu. Le lecteur externe reçoit les données de connexion du navigateur et peut afficher des publicités.
+4. Dans la vidéo, ouvrir « Serveurs » et vérifier la langue. Choisir Uqload dans le groupe VF ou VOSTFR souhaité si le serveur figure dans ce groupe, puis appuyer sur Lecture. La page gratuite de Frembed détermine elle-même les langues et les hébergeurs proposés. Un hébergeur peut être absent ou son fichier indisponible.
+5. En cas d’écran noir ou de fichier expiré, ouvrir « Écran noir ? » et essayer une autre source dans la même langue. « Rouvrir le lecteur » retire le cadre, vérifie la session et la sélection puis ouvre un nouveau lecteur. La position de lecture peut être perdue. « Retour » ferme le lecteur.
+
+### Contrôles
+
+- `npm run check` lance les tests hors ligne et la compilation standard. Le contrôle facultatif `node scripts/check-frembed.mjs` interroge le catalogue réel et lit les en-têtes de quatre pages HTML sans demander de flux vidéo.
+- Un aperçu Vercel privé exige `VERCEL_ENV=preview` et une activation explicite de `XELBOX_FREMBED=1` à la compilation et à l’exécution, avec stockage de test séparé. La protection de l’aperçu doit être vérifiée indépendamment. Le test local ne demande aucun déploiement.
+- La compilation par défaut et la production gardent le blocage des cadres tiers dans le HTML. Les opérations Frembed sont désactivées en production. Vérifier les autorisations de diffusion par titre et par territoire avant toute publication.
