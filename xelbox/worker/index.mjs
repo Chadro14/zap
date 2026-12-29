@@ -73,6 +73,7 @@ export function createXelbox({store,now=Date.now,omega=createOmega(),library=cre
         result={items:await library.list(),frembed:!!frembed};
       }else if(op==='frembed'||op==='frembedPlayer'){
         if(!frembed)stop(404,'unknown');
+        const country=req.headers.get('x-vercel-ip-country');
         const format=kind==='anime'?params.get('format'):undefined;
         const media=kind==='anime'?format:kind;
         const keys=['op','kind'];
@@ -87,10 +88,10 @@ export function createXelbox({store,now=Date.now,omega=createOmega(),library=cre
         if(op==='frembed'){
           const page=params.get('page');
           if(params.has('page')&&!/^[1-9]\d{0,2}$/.test(page))stop(400,'selection');
-          result=await frembed.catalogue(kind,params.has('id')?{id,format}:{page:Number(page),format});
+          result=await frembed.catalogue(kind,params.has('id')?{id,format}:{page:Number(page),format},country);
         }else{
           result=await frembed.player(kind,id,params.get('season'),params.get('episode'),
-            params.get('version')??undefined,format);
+            params.get('version')??undefined,format,country);
         }
       }else if(op==='episodes'){
         const episodes=await omega.episodes(id);

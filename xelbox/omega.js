@@ -26,7 +26,7 @@ function createExplorer(api,lost,play){
     $('frembedCatalog').setAttribute('aria-pressed',String(feed));
     $('languagePanel').hidden=!supported||!detail;
     $('help').textContent=feed?(q?'Résultats xelbox. Ouvre la fiche pour vérifier les versions sur Frembed.':
-      'Ouvre une fiche pour vérifier les versions par film ou par épisode. La disponibilité des serveurs peut changer.'):
+      'Les langues sont indiquées par film ou par épisode. Seuls les titres avec un bouton Ouvrir sont lisibles ici.'):
       supported?'Recherche un film, une série ou un anime et ouvre sa fiche pour consulter les versions Frembed.':normalHelp;
   }
   function chooseSource(useFeed){
@@ -53,7 +53,7 @@ function createExplorer(api,lost,play){
     };
     function actions(line,episode){
       const target=episode||entry;
-      if(!target.hasPlayer){line.append(node('span','','Lecteur indisponible'));return}
+      if(!target.hasPlayer){line.append(node('span','','Fiche uniquement'));return}
       const controls=node('div','editionActions');
       const available=['VF','VOSTFR'].filter(v=>target.languages.includes(v));
       // No language metadata means a manual check, never guess VF from the title.
@@ -66,7 +66,10 @@ function createExplorer(api,lost,play){
       }
       line.append(controls);
     }
-    $('languageStatus').textContent='Versions annoncées par le catalogue. Confirme la langue dans Serveurs et choisis Uqload si disponible. Publicités possibles.';
+    const playable=entry.hasPlayer||entry.episodes.some(ep=>ep.hasPlayer);
+    $('languageStatus').textContent=playable?
+      'Versions annoncées par le catalogue. Confirme la langue dans Serveurs et choisis Uqload si disponible. Publicités possibles.':
+      'Frembed indique les langues de ce titre. La lecture est indisponible sur Xelbox pour le moment.';
     if(matching){
       box.append(node('strong','matchTitle',title+' · '+(entry.kind==='tv'?'Série':'Film')+(entry.year?' · '+entry.year:'')),
         button('Autres résultats',()=>versions(),'quiet'));
@@ -155,7 +158,7 @@ function createExplorer(api,lost,play){
   function ready(){
     detail=null;$('languagePanel').hidden=true;$('languageResults').textContent='';
     $('languageStatus').textContent='';$('checkLanguages').hidden=false;
-    $('checkLanguages').textContent='Versions et lecteur Frembed';
+    $('checkLanguages').textContent='Voir les versions Frembed';
     $('omegaRetry').hidden=true;status('');
     $('omegaSeasons').textContent='';$('omegaEpisodes').textContent='';
     ++episodeSeq;return ++seq;

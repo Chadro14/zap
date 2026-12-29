@@ -24,7 +24,7 @@ Les essais automatisés utilisent des données fictives et ne contribuent pas au
 
 Sélection éditoriale issue du catalogue public OmegaTech IPTV (action channels, contrôlé le 26 décembre 2026). Les fiches ne sont pas des licences de retransmission. Le répertoire est une liste locale et légère de liens vers les sites officiels des diffuseurs ; aucun manifeste IPTV, lecteur externe ou flux vidéo n’est embarqué. Disponibilité et conditions d’abonnement à vérifier chez chaque diffuseur. Les liens CANAL+ sont ceux de son offre officielle en RDC. Aucun nouveau fournisseur de lecture n’est activé.
 
-## Catalogue Frembed et lecteur externe privé
+## Catalogue Frembed et lecteur externe
 
 L’adaptateur interroge les listes de films, de séries et d’animes et les fiches par identifiant TMDB. Il traite seulement les données utiles et ne suit aucune redirection. Le serveur vérifie la session xelbox avant et après l’appel. Les limites sont de 12 entrées par page sur 100 pages, trois requêtes simultanées par instance, un mégaoctet par réponse et huit secondes par appel. Les caches locaux des pages et des fiches expirent après cinq et deux minutes respectivement.
 
@@ -39,3 +39,11 @@ L’écran de lecture garde une aide accessible même quand le navigateur signal
 Le catalogue d’animes sépare les films des séries. Une fiche récapitulative ne suffit pas à identifier un épisode ou sa langue. L’adaptateur redemande le détail et regroupe les versions par identifiant TMDB, format, saison et épisode. Il ignore les langues des liens qui ne correspondent pas. Les identifiants Crunchyroll et MyAnimeList restent distincts des identifiants TMDB.
 
 Une demande explicite de VF ou VOSTFR doit correspondre aux données de la fiche. Une mention « Multi » ou « VO » seule ne suffit pas à activer les deux choix. Le catalogue et le menu du lecteur peuvent diverger. Le choix de langue guide l’utilisateur et le menu du lecteur lui permet de sélectionner lui-même Uqload si une source est réellement proposée dans cette langue. Xelbox ne récupère ni ne relaie le flux.
+
+### Lecture externe sur le site officiel
+
+La version 6.5.1 ouvre le catalogue aux comptes connectés. Le serveur sépare les langues signalées par le fournisseur et la possibilité de démarrer la lecture. Lorsqu’aucune fiche n’est autorisée, les métadonnées restent disponibles et les cadres externes restent bloqués.
+
+Le registre `approvals` dans `worker/frembed-public.mjs` est indépendant de la bibliothèque MP4. Pour chaque accord vérifié, utiliser une référence publique non confidentielle (`reference`), le format TMDB (`kind` vaut `movie` ou `tv`), l’identifiant TMDB en texte (`id`), les pays couverts (`countries`, codes à deux lettres) et l’échéance exclusive en millisecondes UTC (`expires`). Les contrats restent hors du dépôt. La valeur `completePlayer` indique que l’accord couvre toutes les versions et sources accessibles via le lecteur pour le titre, y compris les épisodes pour une série. Le menu externe permet d’en changer et ne permet pas de limiter l’accès à un seul doublage.
+
+Seul le serveur valide l’accès, avec le pays fourni par Vercel. Il refait le contrôle après la réponse du fournisseur, sans mémoriser une décision pour un autre utilisateur. Une autorisation manquante, expirée ou incomplète laisse la fiche consultable. Chaque mise à jour du registre demande une compilation. Le bouton de lecture et l’aide Uqload n’apparaissent que si le titre passe ces contrôles et qu’un lecteur correspond à la fiche.

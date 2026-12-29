@@ -1,11 +1,11 @@
 import {pathToFileURL} from 'node:url';
-import {privatePreview} from '../worker/frembed.mjs';
+import {allowFrames} from '../worker/frembed-public.mjs';
 import {mkdir,copyFile,rm,readFile,writeFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 const root=new URL('../',import.meta.url);
 const output=new URL('public/',root);
 export async function build({local=false}={}){
-  const allowEmbedded=local?process.env.XELBOX_FREMBED!=='0':privatePreview(process.env);
+  const allowEmbedded=local?process.env.XELBOX_FREMBED!=='0':allowFrames(process.env);
   await rm(output,{recursive:true,force:true});
   await mkdir(output);
   for(const name of ['index.html','style.css','lecteur.js','omega.js','xelbox.js','xelbox.svg','tmdb.svg','cinema.svg']){

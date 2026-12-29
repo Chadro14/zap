@@ -1,6 +1,6 @@
-# [Xelbox 6.5.0](./xelbox/)
+# [Xelbox 6.5.1](./xelbox/)
 
-Le dossier [xelbox](./xelbox/) contient le code du [site officiel](https://zap-rdc.vercel.app/) et les [instructions de test local](./xelbox/README.md). Vercel publie le projet depuis `zap-vercel-autonome`. Le lecteur Frembed avec sélection d’Uqload reste réservé aux essais locaux et aux aperçus activés pour le test.
+Le dossier [xelbox](./xelbox/) contient le code du [site officiel](https://zap-rdc.vercel.app/) et les [instructions de test local](./xelbox/README.md). Vercel publie le projet depuis `zap-vercel-autonome`. Le catalogue Frembed est accessible aux membres connectés. La lecture externe, avec choix du serveur dans le lecteur, dépend des [autorisations par titre et par territoire](./xelbox/SOURCES.md).
 
 Les fichiers à la racine conservent l’ancienne application ZAP pour Cloudflare et Sayuri.
 
